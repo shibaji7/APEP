@@ -3,10 +3,10 @@
 python -m apep.paper.make raw | inputs | foe | waves | figures | all
 
 raw      raw ionograms of Austin, Boulder and Alpena from DIDBase, both years (1.2 GB, about 45 minutes; days already there are left alone)
-inputs   shadow axis, obscuration, scaled values and drifts of the Digisondes, VIPIR echoes, their strength and directions
+inputs   shadow axis, obscuration, scaled values and drifts of the Digisondes, VIPIR echoes, their strength and directions, TEC from the images of S. Mrak
 foe      echoes of the raw ionograms, foE of the five stations in 2023 and of three in 2024, and how far it depends on the settings
 waves    layers above Wallops, and the wave and slope that fit the directions of the echoes (needs a graphics card, about 2 minutes)
-figures  Figures 1 to 3, 7 and 10 to 13, seven for the supplement, foE beside the echoes, and all figures on A4 pages
+figures  Figures 1 to 5 and 7 to 13, seven for the supplement, foE beside the echoes, and all figures on A4 pages
 
 Start it in the environment of ``env_figures.yml``. Two steps need pynasonde or pyarrow and run with the Python of the environment of
 ``env.yml``. The folders below can be changed with the environment variables of the same name.
@@ -85,7 +85,7 @@ def raw() -> None:
 
 def inputs() -> None:
     with ThreadPoolExecutor(8) as pool:
-        for job in [pool.submit(run, "drift", DATASETS), pool.submit(run, "track", f"{MAIN}/data"), pool.submit(run, "obscuration", f"{MAIN}/data"),
+        for job in [pool.submit(run, "drift", DATASETS), pool.submit(run, "track", f"{MAIN}/data"), pool.submit(run, "obscuration", f"{MAIN}/data"), pool.submit(run, "tec", f"{MAIN}/paper/manuscript_figures"),
                     pool.submit(run, "scaled", MAIN, DATASETS, python=PYTHON),
                     pool.submit(run, "checks", f"{MAIN}/figures/2024/vipir/per_file", *OTHERS, SOUNDING, python=PYTHON),
                     pool.submit(run, "directions", SOUNDING, f"{MAIN}/figures/2024/vipir/per_file", python=PYTHON), *(pool.submit(run, step, f"{MAIN}/figures/2024/vipir/per_file", python=PYTHON) for step in ("vipir", "fti"))]:  # fmt: skip
@@ -108,10 +108,10 @@ def waves() -> None:
 
 
 def figures() -> None:
-    together(("figure1",), ("figure2",), ("figure3",), ("figure7",), *((f"figure{k}",) for k in (10, 11, 13)), ("figure_directions",), ("figure_heights",), ("figure_places",), ("figure_wave_fit",), ("figure2_2024",), ("figure_checks",), ("figure_foe_all",), ("figure_rays_3d",), *(("figure_foe", s) for s in STATIONS))
+    together(("figure1",), ("figure2",), ("figure3",), ("figure7",), ("figure_tec",), *((f"figure{k}",) for k in (10, 11, 13)), ("figure_directions",), ("figure_heights",), ("figure_places",), ("figure_wave_fit",), ("figure2_2024",), ("figure_checks",), ("figure_foe_all",), ("figure_rays_3d",), *(("figure_foe", s) for s in STATIONS))
     run("figure12")  # uses twelve processes of its own
     run("figure_rays_map")
-    proof(["figure1", "figure2", "figure3", "figure7", "figure10", "figure11", "figure12", "figure13"])
+    proof(["figure1", "figure2", "figure3", "figure4", "figure5", "figure7", "figure8", "figure9", "figure10", "figure11", "figure12", "figure13"])
     proof(["figure2_2024", "figure_heights", "figure_places", "figure_directions", "figure_wave_fit", "figure_checks", "figure_foe_all"], "supplement_a4_proof")
 
 
