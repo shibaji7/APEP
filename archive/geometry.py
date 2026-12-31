@@ -193,7 +193,7 @@ def create_map(
     fname="figures/map.png",
 ):
     import sys
-    sys.path.append("py/")
+    sys.path.append("archive/")
     import utils
 
     fig = plt.figure(figsize=(2*3.5, 3.5), dpi=300)

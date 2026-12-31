@@ -1,5 +1,5 @@
 import sys
-sys.path.extend(["py/", "py/2023/"])
+sys.path.extend(["archive/", "archive/2023/"])
 import datetime as dt
 import matplotlib.dates as mdates
 import os

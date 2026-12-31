@@ -1,7 +1,7 @@
 from xarray import open_dataset
 import datetime as dt
 import sys
-sys.path.append("py/")
+sys.path.append("archive/")
 
 from geometry import *
 import utils
