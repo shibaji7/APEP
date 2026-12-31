@@ -19,8 +19,8 @@ from .figure2 import FULL, SHADE, TOWN
 from .rsf import RESULTS
 
 SHIFT = LinearSegmentedColormap.from_list("shift", ["#a63603", "#f47230", "#f7b48f", "#fffdf7", "#9cc6f5", "#257de0", "#0b3c86"])
-MOST = 0.5  # Hz, end of the colours
-EDGE, RINGS = 11, (5, 10)  # degrees of zenith angle; the first pictures end at 11.1
+MOST = 1.0  # Hz, end of the colours
+EDGE, RINGS = 15, (5, 10)  # degrees of zenith angle
 
 
 def zenith(time: pd.Timestamp, lat: float, lon: float) -> float:
@@ -70,8 +70,8 @@ def main(station: str, year: str, name: str) -> None:
             ax.axis("off")
         fig.text(0.005, 0.992, f"{TOWN[station]}, {station}", fontsize=9, va="top")
         fig.text(0.995, 0.992, f"{times[0]:%-d %B %Y}, Universal Time", fontsize=8, va="top", ha="right")
-        for x, colours, limits, ticks, label in ((0.10, SHIFT, (-MOST, MOST), (-0.5, -0.25, 0, 0.25, 0.5), "Doppler shift (Hz)"), (0.60, SHADE, (0, FULL), (0, 0.2, 0.4, 0.6), r"obscuration $\mathcal{O}_{193}$")):
-            bar = fig.colorbar(plt.cm.ScalarMappable(plt.Normalize(*limits), colours), cax=fig.add_axes((x, 0.045, 0.30, 0.011)), orientation="horizontal", ticks=ticks)
+        for x, colours, limits, ticks, label in ((0.10, SHIFT, (-MOST, MOST), (-1, -0.5, 0, 0.5, 1), "Doppler shift (Hz)"), (0.60, SHADE, (0, FULL), (0, 0.2, 0.4, 0.6), r"obscuration $\mathcal{O}_{193}$")):
+            bar = fig.colorbar(plt.cm.ScalarMappable(plt.Normalize(*limits), colours), cax=fig.add_axes((x, 0.045, 0.30, 0.011)), orientation="horizontal", ticks=ticks, extend="both" if limits[0] < 0 else "neither")
             bar.outline.set(lw=0.4, ec=f.SOFT)
             bar.ax.grid(False)
             bar.ax.tick_params(length=2, pad=1.5)

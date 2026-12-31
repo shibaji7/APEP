@@ -38,7 +38,7 @@ def scene(ax, medium, fan, home) -> None:
     ax.computed_zorder = False
     ax.set_proj_type("persp", focal_length=0.6)
     ax.view_init(elev=16, azim=-62)
-    paint = lambda x, y, h: light()(plt.Normalize(1, 8)(plasma(medium, x, y, h)))  # noqa: E731
+    paint = lambda x, y, h: light()(plt.Normalize(1, 8.5)(plasma(medium, x, y, h)))  # noqa: E731
     D, H = np.meshgrid(np.linspace(-HALF, HALF, 91), np.arange(0.0, TOP + 1, 2.5))
     look = dict(rstride=1, cstride=1, shade=False, antialiased=False, linewidth=0, rasterized=True, zorder=1)
     ax.plot_surface(D, np.full_like(D, HALF), H, facecolors=paint(D, 0 * D, H), **look)
@@ -76,7 +76,7 @@ def main() -> None:
         fig.text(0.985, 0.62, "Height (km)", fontsize=8, rotation=90, ha="right", va="center")
         marks = [*(Line2D([], [], color=c, lw=1.8) for c in COLORS.values()), Line2D([], [], color="#5a5a5a", lw=0.6)]
         fig.legend(marks, [*(f"{m:g} MHz" for m in COLORS), f"other rays of {FAN} MHz"], loc="upper center", ncol=len(marks), bbox_to_anchor=(0.5, 1.0), columnspacing=1.6)
-        bar = fig.colorbar(plt.cm.ScalarMappable(plt.Normalize(1, 8), light()), cax=fig.add_axes((0.30, 0.095, 0.40, 0.020)), orientation="horizontal", extend="both", ticks=(2, 4, 6, 8))
+        bar = fig.colorbar(plt.cm.ScalarMappable(plt.Normalize(1, 8.5), light()), cax=fig.add_axes((0.30, 0.095, 0.40, 0.020)), orientation="horizontal", extend="min", ticks=(2, 4, 6, 8))
         bar.set_label("Plasma frequency $f_p$ (MHz)", labelpad=2)
         f.save(fig, "figure_rays_map")
 

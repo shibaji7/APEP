@@ -1,8 +1,8 @@
 """Scaled values (foF2, foE, hmF2, hmE) of the five Digisondes around the eclipse of 2023, from their SAO files, to one small table.
 
-python -m apep.paper.scaled <main checkout> <folder with KAFB_Extracted and WSMR_Extracted>      (needs pynasonde)
+python -m apep.paper.scaled <main checkout> <folder with KAFB_Extracted and WSMR_Extracted> [<folder with WSMR_DPS4D_2024_04_07 and so on>]      (needs pynasonde)
 
-The files of 1 to 13 April 2024 (Kirtland: 7 to 9 April; White Sands is not here) go to a second table.
+The files of 1 to 13 April 2024 (Kirtland and White Sands: 7 to 9 April) go to a second table. Those of White Sands are on the external drive.
 In 2023 Kirtland and White Sands have one file per sounding: 7 to 21 October, 12 to 23 UT, the days that foE is scaled from.
 """
 
@@ -59,4 +59,7 @@ def table(todo: list[tuple[str, str]], to: Path) -> None:
 
 if __name__ == "__main__":
     table([(s, f) for s in STATIONS for f in files(s, *sys.argv[1:3])], FILE)
-    table([(s, f) for s in STATIONS for f in glob.glob(f"{sys.argv[1]}/data/2024/{s}_*_SAO.XML")], FILE_2024)
+    april = [(s, f) for s in STATIONS for f in glob.glob(f"{sys.argv[1]}/data/2024/{s}_*_SAO.XML")]
+    if len(sys.argv) > 3:
+        april += [("WS833", str(f)) for f in sorted(Path(sys.argv[3]).glob("WSMR_DPS4D_2024_04_*/WS833_*.SAO"))]
+    table(april, FILE_2024)

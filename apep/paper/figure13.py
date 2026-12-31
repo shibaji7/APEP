@@ -8,12 +8,14 @@ python -m apep.paper.figure13        (after apep.paper.directions and apep.paper
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from matplotlib.colors import ListedColormap
 
 from . import style as f
 from . import wavefit as v
 from .directions import ANGLES
 
 SPLIT, FAR = 180.0, 50  # km: height between the regions, end of the axes
+COLORS = ListedColormap(plt.get_cmap("plasma")(np.linspace(0.8, 0, 256)))  # orange to dark blue, without white
 
 
 def places(mhz, km, east, north) -> pd.DataFrame:
@@ -33,7 +35,7 @@ def main() -> None:
                 ax = axes[i, j]
                 ax.axhline(0, color=f.SOFT, lw=0.8, ls=(0, (3, 2)), zorder=1)
                 ax.axvline(0, color=f.SOFT, lw=0.8, ls=(0, (3, 2)), zorder=1)
-                dots = ax.scatter(part.x, part.y, s=13, c=part.mhz, cmap="PuOr", vmin=2, vmax=7, edgecolor="#4a4a4a", lw=0.25, zorder=3)
+                dots = ax.scatter(part.x, part.y, s=13, c=part.mhz, cmap=COLORS, vmin=2, vmax=7, edgecolor="#4a4a4a", lw=0.25, zorder=3)
                 ax.set(xlim=(-FAR, FAR), ylim=(-FAR, FAR), xticks=(-50, -25, 0, 25, 50), yticks=(-50, -25, 0, 25, 50), aspect="equal")
                 ax.set_title(f"{'abcd'[2 * i + j]}  {what}, {name}")
                 print(what, name, len(part), "echoes, median east, north", round(part.x.median(), 1), round(part.y.median(), 1), "outside", ((part.x.abs() > FAR) | (part.y.abs() > FAR)).sum())

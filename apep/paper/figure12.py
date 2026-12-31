@@ -129,7 +129,7 @@ def light() -> ListedColormap:
 def draw(ax, medium, fan: list, home: dict, axis: int):
     """One view: axis 0 looks from the south (east to the right), axis 1 from the east (north to the right)."""
     d, h = np.meshgrid(np.linspace(-HALF, HALF, 401), np.arange(0.0, TOP + 1, 1.0))
-    shown = ax.imshow(plasma(medium, *((0 * d, d) if axis else (d, 0 * d)), h), extent=(-HALF, HALF, 0, TOP), origin="lower", aspect="auto", cmap=light(), vmin=1, vmax=8, interpolation="bilinear", zorder=0)
+    shown = ax.imshow(plasma(medium, *((0 * d, d) if axis else (d, 0 * d)), h), extent=(-HALF, HALF, 0, TOP), origin="lower", aspect="auto", cmap=light(), vmin=1, vmax=8.5, interpolation="bilinear", zorder=0)
     for c in fan:
         ax.plot(c[1 + axis], c[0], color="black", lw=0.8, zorder=3)
     for mhz in sorted(home, reverse=True):
@@ -154,11 +154,11 @@ def main(what: str = "all") -> None:
             home = {m: paths(back[name, m]) for m in COLORS}
             for axis, ax in enumerate(row):
                 shown = draw(ax, v.medium(p, v.layers()), choose(fans[name, axis], sum(home.values(), []), axis), home, axis)
-                ax.set_title(f"{letters[axis]}  {name}, from the {('south', 'east')[axis]}")
+                ax.set_title(f"{letters[axis]}  {name}, {('east–west', 'north–south')[axis]}")
             row[0].set_ylabel("Height (km)")
         axes[1, 0].set_xlabel("$X_L$, east (km)")
         axes[1, 1].set_xlabel("$Y_L$, north (km)")
-        fig.colorbar(shown, ax=axes, pad=0.02, aspect=32, extend="both", ticks=(2, 4, 6, 8)).set_label("Plasma frequency $f_p$ (MHz)")
+        fig.colorbar(shown, ax=axes, pad=0.02, aspect=32, extend="min", ticks=(2, 4, 6, 8)).set_label("Plasma frequency $f_p$ (MHz)")
         marks = [Line2D([], [], color="black", lw=0.9), *(Line2D([], [], color=c, lw=1.8) for c in COLORS.values())]
         names = [f"rays of {FAN} MHz", *(f"{'returns at ' if k == 0 else ''}{m:g} MHz" for k, m in enumerate(COLORS))]
         fig.legend(marks, names, loc="upper center", ncol=len(marks), bbox_to_anchor=(0.5, 1.0), columnspacing=1.4)

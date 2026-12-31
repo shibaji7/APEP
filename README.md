@@ -69,6 +69,7 @@ April; Alpena without 11 and 12 April, when half of them are missing). Within ha
 | AU930_2024 | 3.36 | 3.67 | 0.32 MHz (9 %) | 0.01 to 0.69 | 0.24 | 24 % |
 | BC840_2024 | 3.16 | 3.71 | 0.55 MHz (15 %) | 0.49 to 0.62 | 0.16 | 15 % |
 | AL945_2024 | 2.78 | 3.53 | 0.75 MHz (21 %) | 0.61 to 0.80 | 0.11 | 21 % |
+| WS833_2024 (7 to 9 April, from the external drive) | 3.29 | 3.75 | 0.46 MHz (12 %) | 0.35 to 0.53 | -0.14 | 17 % |
 
 Austin has few E echoes in 2024, so its value is not reliable. Its F echoes down to 2.9 MHz give an upper limit of foE (triangles in `figure2_2024.py`).
 
@@ -102,8 +103,8 @@ The phase of the echoes against frequency gives the same delay to within 0.5 km.
 ## Figure 10: losses in both eclipses
 
 `figure10.py` treats both years alike: largest difference from the median of the other days, from 15 minutes before to 2 hours after the
-largest obscuration. Local time is that of the Sun, not of the clock. foE is from the raw ionograms, only that of Kirtland 2024 is as scaled by the Digisonde, and White Sands 2024 is taken
-from Table 3 of the manuscript. Both are less certain than the rest, which the caption says.
+largest obscuration. Local time is that of the Sun, not of the clock. foE is from the raw ionograms, only that of Kirtland 2024 is as scaled by the
+Digisonde. White Sands 2024 is compared with 7 and 9 April only; its loss of foF2 stays flat until 35 minutes after the peak, so its lag is an upper limit.
 
 ## Figures 11 to 13: directions of the VIPIR echoes and the wave
 
@@ -124,15 +125,15 @@ from Table 3 of the manuscript. Both are less certain than the rest, which the c
 
 | Figure | Script | What it shows |
 |---|---|---|
-| S1 | `figure2_2024.py` | Figure 2 for 8 April 2024, foE of Austin, Boulder and Alpena from the raw ionograms; White Sands is missing |
-| S2 | `pictures.py`, `figure6.py` | skymaps of Kirtland on 8 April 2024; the same script draws Figure 6 (White Sands) |
-| S3 | `pictures.py`, `figure3_2024.py` | drifts of Kirtland and White Sands on 8 April 2024 |
+| S1 | `figure2_2024.py` | Figure 2 for 8 April 2024, foE of Austin, Boulder and Alpena from the raw ionograms; White Sands is left out |
+| S2 | `skymap.py`, `figure6.py` | skymaps of Kirtland on 8 April 2024; the same script draws Figure 6 (White Sands) |
+| S3 | `drift.py`, `figure3_2024.py` | drifts of Kirtland and White Sands on 8 April 2024 |
 | S4 | `figure_foe_all.py` | new foE of 2023 against that of the autoscaler |
 | S5 | `figure_rays_map.py` | the rays of Figure 12 in 3-D |
 
-The raw skymaps and drifts of 2024 are not at hand. `pictures.py` reads them back from the first pictures, whose dots lie on a known grid. Tested
-on 16 skymaps of 2023 with known values: 97 % of the places found, none invented, 99 % with the right Doppler shift. Not in the pictures: echoes
-farther than 11 degrees from the vertical, how many echoes share a place, and Doppler shifts beyond 0.5 Hz. For the raw files use `skymap.py`.
+The raw skymaps and drifts of 2024 are on an external drive; `make.py inputs` reads them if it is mounted (or set `APEP_DRIVE`) and keeps the tables
+otherwise. `pictures.py` read them from the first pictures before; it is no longer used. Against the raw files all its places are right, but the pictures
+cut Doppler shifts at 0.5 Hz and leave out echoes farther than 11 degrees from the vertical.
 
 Not in the paper: `figure_heights.py`, `figure_places.py`, `figure_directions.py` (views of the VIPIR echoes), `figure_wave_fit.py` (fitted wave
 against the measured angles), `checks.py` and `figure_checks.py` (faulty antenna and height correction).
@@ -144,8 +145,8 @@ against the measured angles), `checks.py` and `figure_checks.py` (faulty antenna
 | `scaled_2023.csv` | foF2, foE, hmF2, hmE of every sounding, as scaled by the Digisondes |
 | `echoes_<station>.npz` | O-mode echoes of every sounding (hour, day, frequency, height, dB) |
 | `foe_<station>.csv` | new foE for every day and quarter of an hour, with its uncertainty |
-| `drift_2023.csv`, `drift_2024.csv` | drifts of Kirtland and White Sands; 2024 read from the first pictures |
-| `skymap_<station>_2024.csv` | echoes of the skymaps, read from the first pictures |
+| `drift_2023.csv`, `drift_2024.csv` | drifts of Kirtland and White Sands; 7 to 9 April in 2024 |
+| `skymap_<station>_2024.csv` | echoes of the skymaps, from the SKY files |
 | `fti_2024.npz` | strength of the VIPIR echoes by band, minute and height |
 | `figure2.csv` | every value of Figure 2, eclipse and ordinary days |
 | `obscuration.npz`, `track_150km.csv` | obscuration and shadow axis at 150 km |

@@ -20,8 +20,8 @@ from .scaled import FILE, FILE_2024, STATIONS
 
 EVENT = {2023: 14, 2024: 8}
 SHORT = {"AU930": "AU", "BC840": "BC", "AL945": "AL", "KR835": "KR", "WS833": "WS"}
-TABLE_3 = {"foF2": 1.64, "lag": 25.0, "foE": 0.52}
-"""White Sands 2024 as in Table 3 of the manuscript: its files are not here."""
+FLAT = {(2024, "WS833"): 35.0}
+"""The loss of foF2 stays within 0.1 MHz from 5 minutes before the peak to this many after it: the lag is an upper limit."""
 HALF, STEP, BEFORE, AFTER = 0.2, 1 / 12, 0.25, 2.0  # hours
 ENOUGH = 0.7  # part of the window that a day must cover
 
@@ -51,9 +51,6 @@ def main() -> None:
             peak = hour[np.nanargmax(covered)]
             row = {"year": year, "station": name, "obscuration": np.nanmax(covered), "solar_time": peak + obscuration.STATIONS[name][1] / 15}
             one = d[d.station == name]
-            if one.empty:
-                rows.append(row | TABLE_3)
-                continue
             when = np.arange(peak - BEFORE, peak + AFTER + 0.01, STEP)
             for value in ("foF2", "foE"):
                 raw = RESULTS / f"foe_{name}{'_2024' if year == 2024 else ''}.csv"
@@ -66,6 +63,8 @@ def main() -> None:
                 others = [loss(t, k)[0] for k in t.columns if k != EVENT[year]]
                 row |= {value: least, f"{value}_other_days": np.nanmedian(others), f"{value}_largest_other_day": np.nanmax(others), f"{value}_days": len(others)}
                 row |= {"lag": 60 * (at - peak)} if value == "foF2" else {}
+            if (year, name) in FLAT:
+                row["lag"] = FLAT[year, name]
             rows.append(row)
     r = pd.DataFrame(rows)
     r.to_csv(RESULTS / "figure10.csv", index=False, float_format="%.3f")

@@ -1,5 +1,5 @@
 """For the supplement: Figure 2 for 8 April 2024. foE of Austin, Boulder and Alpena comes from the raw ionograms, that of Kirtland is as the Digisonde
-scaled it, because its raw files are not here yet; nor is White Sands. An echo of the F layer has passed the E layer, so its frequency is an upper limit of
+scaled it: in its raw ionograms 7 and 9 April differ too much. White Sands, known for 7 to 9 April only, is left out. An echo of the F layer has passed the E layer, so its frequency is an upper limit of
 foE: a triangle marks the lowest one where it lies below the point by more than the uncertainty.
 
 python -m apep.paper.figure2_2024        (after apep.paper.scaled, apep.paper.obscuration and, for the three stations, apep.paper.rsf and apep.paper.foe)
@@ -27,7 +27,7 @@ COLUMNS = (("$f_oF_2$ (MHz)", (6.3, 13.2), (7, 8, 9, 10, 11, 12, 13), ("foF2",))
 def main() -> None:
     table = pd.read_csv(FILE_2024, parse_dates=["time"])
     table = table[table.time.dt.day <= LAST]
-    here = [s for s in STATIONS if (table.station == s).any()]
+    here = [s for s in STATIONS if s != "WS833"]
     with f.page():
         fig, axes = plt.subplots(len(here), 3, figsize=(f.WIDTH_IN, 0.35 + 1.45 * len(here)), sharex=True, sharey="col", layout="constrained")
         fig.get_layout_engine().set(h_pad=0.02, w_pad=0.03, hspace=0.02, wspace=0.03, rect=(0, 0, 1, 0.957))

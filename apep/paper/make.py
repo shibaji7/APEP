@@ -3,8 +3,8 @@
 python -m apep.paper.make raw | inputs | foe | waves | figures | pdf | all
 
 raw      raw ionograms of Austin, Boulder and Alpena from DIDBase, both years (1.2 GB, about 45 minutes; days already there are left alone)
-inputs   shadow axis, obscuration, scaled values and drifts of the Digisondes, VIPIR echoes, their strength and directions, TEC from the images of S. Mrak, skymaps and drifts of 2024 from the first pictures
-foe      echoes of the raw ionograms, foE of the five stations in 2023 and of three in 2024, and how far it depends on the settings
+inputs   shadow axis, obscuration, scaled values and drifts of the Digisondes, VIPIR echoes, their strength and directions, TEC from the images of S. Mrak, skymaps and drifts of 2024 (from the external drive; without it the tables stay as they are)
+foe      echoes of the raw ionograms, foE of the five stations in 2023 and of four in 2024, and how far it depends on the settings
 waves    layers above Wallops, and the wave and slope that fit the directions of the echoes (needs a graphics card), and the rays that return through the wave of Figure 12 (about 5 minutes)
 figures  Figures 1 to 13, S1 to S5, other views of the VIPIR echoes and foE beside the echoes
 pdf      the same, and the figures of the manuscript and its supplement as PDF in paper/figures_pdf, and all of them on A4 pages
@@ -32,6 +32,9 @@ RAW = os.environ.get("APEP_RAW", str(RESULTS / "raw"))  # where the ionograms fr
 OTHERS = (HERE / "es_jepa_pipeline" / "WI937_2022234011000.RIQ", HERE / "apep_eclipse" / "archive" / "data" / "compare_wi_eerie" / "WI937_2024099000003.RIQ")
 SOUNDING = os.environ.get("APEP_SOUNDING", str(HERE / "es_jepa_pipeline" / "WI937_2024099200003.RIQ"))  # raw VIPIR data of 20:00 UT
 PYTHON = os.environ.get("APEP_PYTHON", "/home/chakras4/anaconda3/envs/apep/bin/python")  # environment of env.yml
+
+
+DRIVE = os.environ.get("APEP_DRIVE") or next(iter(Path("/media").glob("*/*/APEP/AFRL_Digisondes/Digisonde Files")), None)  # raw files of Kirtland and White Sands, 7 to 9 April 2024
 
 
 def october(*days: int) -> list[str]:
@@ -87,8 +90,8 @@ def raw() -> None:
 def inputs() -> None:
     with ThreadPoolExecutor(8) as pool:
         for job in [pool.submit(run, "drift", DATASETS), pool.submit(run, "track", f"{MAIN}/data"), pool.submit(run, "obscuration", f"{MAIN}/data"), pool.submit(run, "tec", f"{MAIN}/paper/manuscript_figures"),
-                    pool.submit(run, "pictures", f"{MAIN}/figures", f"{MAIN}/paper/manuscript_figures/FigureS04.png"),
-                    pool.submit(run, "scaled", MAIN, DATASETS, python=PYTHON),
+                    *([pool.submit(run, "drift", DRIVE, 2024), *(pool.submit(run, "skymap", s, Path(DRIVE, f"{folder}_DPS4D_2024_04_08"), 17.1, 20.2) for s, folder in (("KR835", "SKYWAVE"), ("WS833", "WSMR")))] if DRIVE else []),
+                    pool.submit(run, "scaled", MAIN, DATASETS, *([DRIVE] if DRIVE else []), python=PYTHON),
                     pool.submit(run, "checks", f"{MAIN}/figures/2024/vipir/per_file", *OTHERS, SOUNDING, python=PYTHON),
                     pool.submit(run, "directions", SOUNDING, f"{MAIN}/figures/2024/vipir/per_file", python=PYTHON), *(pool.submit(run, step, f"{MAIN}/figures/2024/vipir/per_file", python=PYTHON) for step in ("vipir", "fti"))]:  # fmt: skip
             job.result()
@@ -98,7 +101,9 @@ def foe() -> None:
     together(*(("rsf", folder, s, first, last, *days) for s, (folder, first, last, days) in STATIONS.items()))
     april = ("AU930", "BC840", "AL945")
     together(*(("rsf", RAW_2024 / s, f"{s}_2024", 16, 22.02, *APRIL) for s in april[:2]), ("rsf", RAW_2024 / "AL945", "AL945_2024", 16, 22.02, *(d for d in APRIL if d[-2:] not in ("11", "12"))))  # half of those days is missing
-    names = (*STATIONS, *(f"{s}_2024" for s in april))
+    if DRIVE:
+        run("rsf", DRIVE, "WS833_2024", 16, 22.02, *(f"WSMR_DPS4D_2024_04_{d:02d}" for d in (7, 8, 9)))
+    names = (*STATIONS, *(f"{s}_2024" for s in (*april, *(["WS833"] if DRIVE else []))))
     together(*(("foe", s) for s in names))
     together(*(("foe_test", s) for s in names))
 
