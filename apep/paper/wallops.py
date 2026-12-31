@@ -12,7 +12,7 @@ from dataclasses import dataclass, replace
 
 import numpy as np
 from scipy.optimize import least_squares
-from skymamba.contracts import Mode, RayPath, RayStatus
+from skymamba.contracts import MediumState, Mode, RayPath, RayStatus
 from skymamba.ionosphere.analytic import ChapmanLayer, LayeredMedium, PerturbedMedium
 from skymamba.ionosphere.magnetic_field import IgrfField
 from skymamba.ionosphere.structures.wave import TravellingWave
@@ -46,6 +46,30 @@ class Layers(LayeredMedium):
         return tuple(t for p in self._parts() for t in p.thin_layers())
 
 
+@dataclass(frozen=True, kw_only=True)
+class Sloping:
+    """Layers whose surfaces of equal density rise toward the east and north, in km per km: nothing below 120 km, `low` at 180 km and `high`
+    from 250 km on, smooth between (the medium of wavefit.py)."""
+
+    layers: Layers
+    low: tuple[float, float]
+    high: tuple[float, float]
+
+    def thin_layers(self):
+        return self.layers.thin_layers()
+
+    def state(self, lat_deg, lon_deg, alt_km, time_s: float = 0.0) -> MediumState:
+        lat, lon, z = np.broadcast_arrays(*(np.asarray(v, dtype=float) for v in (lat_deg, lon_deg, alt_km)))
+        x, y = local(lat, lon)
+        q, p = np.clip((z - 120) / 60, 0, 1), np.clip((z - 180) / 70, 0, 1)
+        v, u, dv, du = q * q * (3 - 2 * q), p * p * (3 - 2 * p), 6 * q * (1 - q) / 60, 6 * p * (1 - p) / 70
+        sx, sy = (a * v + (b - a) * u for a, b in zip(self.low, self.high))
+        dx, dy = (a * dv + (b - a) * du for a, b in zip(self.low, self.high))
+        m = self.layers.state(lat, lon, z - sx * x - sy * y, time_s)
+        d = m.grad_ne_m3_km[..., 2]
+        return replace(m, grad_ne_m3_km=np.stack([-sx * d, -sy * d, (1 - dx * x - dy * y) * d], axis=-1))
+
+
 def field() -> tuple[float, float, float]:
     """Magnetic field (east, north, up) in tesla at 250 km above the site; taken as uniform."""
     b = np.asarray(IgrfField(WHEN).vector_t(np.array([SITE[0]]), np.array([SITE[1]]), np.array([250.0]))).ravel()
@@ -61,7 +85,7 @@ LOW = np.array([1.8, 100.0, 4.0, 3.0, 150.0, 12.0, 8.6, 220.0, 20.0])
 HIGH = np.array([3.4, 135.0, 14.0, 5.5, 220.0, 45.0, 11.0, 330.0, 70.0])
 
 
-def fit(mhz, height_km, b):
+def fit(mhz, height_km, b, first=FIRST, low=LOW, high=HIGH):
     """Layers whose O-mode virtual heights are nearest to the measured ones (robust least squares)."""
 
     def apart(p):
@@ -69,7 +93,7 @@ def fit(mhz, height_km, b):
             h = virtual_height_km(background(p, b), mhz * 1e6, mode=Mode.O, lat_deg=SITE[0], lon_deg=SITE[1])
         return np.where(np.isfinite(h), np.clip(h - height_km, -80, 80), 80.0)
 
-    best = least_squares(apart, FIRST, bounds=(LOW, HIGH), loss="soft_l1", f_scale=8.0, x_scale=HIGH - LOW, diff_step=1e-3)
+    best = least_squares(apart, first, bounds=(low, high), loss="soft_l1", f_scale=8.0, x_scale=high - low, diff_step=1e-3)
     return best.x, apart(best.x)
 
 
@@ -188,3 +212,26 @@ def echoes(medium, freqs_mhz, phase_deg=0.0, reach=0.30, step=0.02, mode=Mode.O,
         return []
     _, rays = shoot(medium, of[keep], best[keep], mode)
     return [Echo(float(of[i]), phase_deg, float(miss[i]), r) for i, r in zip(keep, rays)]
+
+
+def home(medium, freqs_mhz, east_deg, north_deg, phase_deg=0.0, mode=Mode.O, tol_km=0.05) -> list[Echo | None]:
+    """The rays that come back to the sounder, by Newton's method from a first guess of their directions; None where that fails."""
+    f, h = np.asarray(freqs_mhz, dtype=float), 1e-3
+    lm = np.stack([np.sin(np.radians(east_deg)), np.sin(np.radians(north_deg))], 1)
+    best, miss = lm.copy(), np.full(len(f), np.inf)
+    for _ in range(8):
+        land, _ = shoot(medium, np.tile(f, 3), np.concatenate([lm, lm + [h, 0], lm + [0, h]]), mode)
+        o, a, b = np.split(land, 3)
+        size = np.hypot(*o.T)
+        better = size < miss
+        best[better], miss[better] = lm[better], size[better]
+        if (miss < tol_km).all():
+            break
+        jac = np.stack([(a - o) / h, (b - o) / h], axis=-1)
+        ok = np.isfinite(o).all(1) & np.isfinite(jac).all((1, 2))
+        move = np.zeros_like(lm)
+        move[ok] = -np.einsum("nij,nj->ni", np.linalg.pinv(jac[ok]), o[ok])
+        far = np.hypot(*move.T)
+        lm = lm + move * np.minimum(1.0, 0.03 / np.maximum(far, 1e-12))[:, None]
+    _, rays = shoot(medium, f, best, mode)
+    return [Echo(float(f[i]), phase_deg, float(miss[i]), r) if miss[i] < 1.0 else None for i, r in enumerate(rays)]

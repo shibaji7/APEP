@@ -3,10 +3,10 @@
 python -m apep.paper.make raw | inputs | foe | waves | figures | all
 
 raw      raw ionograms of Austin, Boulder and Alpena from DIDBase (0.5 GB, about 20 minutes; days already there are left alone)
-inputs   shadow axis, obscuration, scaled values and drifts of the Digisondes, VIPIR echoes
+inputs   shadow axis, obscuration, scaled values and drifts of the Digisondes, VIPIR echoes, their strength and directions
 foe      echoes of the raw ionograms, foE of the five stations, and how far it depends on the settings
-waves    layers above Wallops and all echoes from the travelling wave
-figures  Figures 1 to 3, the three-dimensional figure, foE beside the echoes, and all figures on A4 pages
+waves    layers above Wallops, and the wave and slope that fit the directions of the echoes (needs a graphics card, about 2 minutes)
+figures  Figures 1 to 3, 7 and 10 to 13, four for the supplement, foE beside the echoes, and all figures on A4 pages
 
 Start it in the environment of ``env_figures.yml``. Two steps need pynasonde or pyarrow and run with the Python of the environment of
 ``env.yml``. The folders below can be changed with the environment variables of the same name.
@@ -27,6 +27,7 @@ HERE = Path("/home/chakras4/Research/ERAUCodeBase")
 MAIN = os.environ.get("APEP_MAIN", str(HERE / "apep_eclipse"))  # holds data/ and figures/
 DATASETS = os.environ.get("APEP_DATASETS", str(HERE / "Datasets" / "Data"))
 RAW = os.environ.get("APEP_RAW", str(RESULTS / "raw"))  # where the ionograms from DIDBase are
+SOUNDING = os.environ.get("APEP_SOUNDING", str(HERE / "es_jepa_pipeline" / "WI937_2024099200003.RIQ"))  # raw VIPIR data of 20:00 UT
 PYTHON = os.environ.get("APEP_PYTHON", "/home/chakras4/anaconda3/envs/apep/bin/python")  # environment of env.yml
 
 
@@ -74,9 +75,10 @@ def raw() -> None:
 
 
 def inputs() -> None:
-    with ThreadPoolExecutor(5) as pool:
+    with ThreadPoolExecutor(7) as pool:
         for job in [pool.submit(run, "drift", DATASETS), pool.submit(run, "track", f"{MAIN}/data"), pool.submit(run, "obscuration", f"{MAIN}/data"),
-                    pool.submit(run, "scaled", MAIN, DATASETS, python=PYTHON), pool.submit(run, "vipir", f"{MAIN}/figures/2024/vipir/per_file", python=PYTHON)]:  # fmt: skip
+                    pool.submit(run, "scaled", MAIN, DATASETS, python=PYTHON),
+                    pool.submit(run, "directions", SOUNDING, f"{MAIN}/figures/2024/vipir/per_file", python=PYTHON), *(pool.submit(run, step, f"{MAIN}/figures/2024/vipir/per_file", python=PYTHON) for step in ("vipir", "fti"))]:  # fmt: skip
             job.result()
 
 
@@ -87,13 +89,16 @@ def foe() -> None:
 
 
 def waves() -> None:
-    run("tid_echoes", "fit")
-    run("tid_echoes", "run", 10)
+    run("wavefit", "layers")
+    together(*(("wavefit", seed, 55) for seed in range(1, 5)))
+    run("wavefit", "best")
 
 
 def figures() -> None:
-    together(("figure1",), ("figure2",), ("figure3",), ("figure_tid_3d", 90), *(("figure_foe", s) for s in STATIONS))
-    proof(["figure1", "figure2", "figure3", "figure_tid_3d"])
+    together(("figure1",), ("figure2",), ("figure3",), ("figure7",), *((f"figure{k}",) for k in (10, 11, 13)), ("figure_directions",), ("figure_heights",), ("figure_places",), ("figure_wave_fit",), ("figure_rays_3d",), *(("figure_foe", s) for s in STATIONS))
+    run("figure12")  # uses twelve processes of its own
+    run("figure_rays_map")
+    proof(["figure1", "figure2", "figure3", "figure7", "figure10", "figure11", "figure12", "figure13"])
 
 
 def proof(names: list[str]) -> None:

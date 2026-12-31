@@ -2,7 +2,8 @@
 
 python -m apep.paper.scaled <main checkout> <folder with KAFB_Extracted and WSMR_Extracted>      (needs pynasonde)
 
-Kirtland and White Sands have one file per sounding: 7 to 21 October, 12 to 23 UT, the days that foE is scaled from.
+The files of 1 to 13 April 2024 (Kirtland: 7 to 9 April; White Sands is not here) go to a second table.
+In 2023 Kirtland and White Sands have one file per sounding: 7 to 21 October, 12 to 23 UT, the days that foE is scaled from.
 """
 
 import glob
@@ -13,6 +14,7 @@ from pathlib import Path
 import pandas as pd
 
 FILE = Path(__file__).parent / "results" / "scaled_2023.csv"
+FILE_2024 = FILE.with_name("scaled_2024.csv")
 STATIONS = ("AU930", "BC840", "AL945", "KR835", "WS833")
 WANTED = ["foF2", "foE", "hmF2", "hmE"]
 FOLDER = {"KR835": "KAFB_Extracted", "WS833": "WSMR_Extracted"}
@@ -44,13 +46,17 @@ def files(name: str, main: str, data: str) -> list[str]:
     return sorted(f for f in found if HOURS[0] <= when(f).hour < HOURS[1])
 
 
-if __name__ == "__main__":
-    todo = [(s, f) for s in STATIONS for f in files(s, *sys.argv[1:3])]
+def table(todo: list[tuple[str, str]], to: Path) -> None:
     with ProcessPoolExecutor(8) as pool:
-        parts = pool.map(values, [f for _, f in todo], chunksize=4)
+        parts = pool.map(values, [f for _, f in todo], chunksize=4 if len(todo) > 40 else 1)
         d = pd.concat([part.assign(station=s) for (s, _), part in zip(todo, parts, strict=True) if len(part)])
     d = d.dropna(subset="time").drop_duplicates(["station", "time"])
     d.loc[d.foE.isna(), "hmE"] = float("nan")  # a height without its layer is the default of the profile
     d["order"] = d.station.map(STATIONS.index)
-    d.sort_values(["order", "time"])[["time", *WANTED, "station"]].to_csv(FILE, index=False, float_format="%.3f")
+    d.sort_values(["order", "time"])[["time", *WANTED, "station"]].to_csv(to, index=False, float_format="%.3f")
     print(d.groupby(["station", d.time.dt.date])[WANTED].count().unstack(0)["foF2"])
+
+
+if __name__ == "__main__":
+    table([(s, f) for s in STATIONS for f in files(s, *sys.argv[1:3])], FILE)
+    table([(s, f) for s in STATIONS for f in glob.glob(f"{sys.argv[1]}/data/2024/{s}_*_SAO.XML")], FILE_2024)

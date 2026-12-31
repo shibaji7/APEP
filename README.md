@@ -83,6 +83,34 @@ The drift of the eclipse day minus the median of the other days is compared with
 drift the correlation is +0.73 at Kirtland and +0.88 at White Sands; no other day has more than 0.50. It is upward while the
 obscuration grows and downward while it shrinks.
 
+## Figure 7: echoes of the Wallops VIPIR on 8 April 2024
+
+`fti.py` sorts the O-mode echoes of the 356 soundings between 16 and 22 UT by minute, height and band of frequencies; `figure7.py` draws
+their power over the noise. The heights in the echo files are 16.6 km too large, because they count the delay of the instrument: echoes
+that went up and down twice come from 16.6 km less than twice the height (732 double echoes of three soundings). `fti.py` takes this off.
+The phase of the echoes against frequency gives the same delay to within 0.5 km.
+
+## Figure 10: losses in both eclipses
+
+`figure10.py` treats both years alike: largest difference from the median of the other days, from 15 minutes before to 2 hours after the
+largest obscuration. Local time is that of the Sun, not of the clock. foE of 2024 is as scaled by the Digisondes, and White Sands 2024 is taken
+from Table 3 of the manuscript. Both are less certain than the rest, which the caption says.
+
+## Figures 11 to 13: directions of the VIPIR echoes and the wave
+
+- **Faulty antenna.** On 8 April 2024 the antenna 50 m south of the middle was faulty. pynasonde uses all eight, so every north value (`yl_km`)
+  in the echo files is wrong; the east values are right. `directions.py` works without it, but needs the raw sounding (RIQ). Only the one of
+  20:00 UT is at hand.
+- **Wave.** `wavefit.py` fits one gravity wave and a steady slope of the layers to the echo directions. Fixed by the data: period 14 minutes,
+  vertical wavelength 120 to 150 km, travel toward the east. Not fixed: the horizontal wavelength, held to 250 km at most.
+- **Not reproduced:** the second echo at 3.1 to 3.6 MHz, and the swing that is missing at 7 MHz around 20:12 UT.
+- **Check.** The fit uses fast rays without a magnetic field; `figure_rays_3d.py` finds the same echoes with the O-mode rays of skymamba.
+- **Loops.** In the fitted wave every echo goes up and down the same path. Figure 12 shows an idealized wave (80 km, 20 %) that is not fitted
+  to anything, at two times four minutes apart: it focuses the rays, and some go up on one side and come back on the other. `figure12.py draw` redraws it from the kept rays. Figure 13 c, d uses the fitted wave.
+- **For the supplement:** `figure_heights.py`, `figure_places.py`, `figure_directions.py` and `figure_wave_fit.py`; `figure_rays_3d.py` and `figure_rays_map.py` show the fitted wave in 3-D and Figure 12 in 3-D.
+
+`figure_tid_3d.py` and `tid_echoes.py` are superseded: their wave runs north, chosen from the wrong north values.
+
 ## Results of `apep/paper` (in `apep/paper/results/`, not in git)
 
 | File | What it holds |
@@ -91,6 +119,10 @@ obscuration grows and downward while it shrinks.
 | `echoes_<station>.npz` | O-mode echoes of every sounding (hour, day, frequency, height, dB) |
 | `foe_<station>.csv` | new foE for every day and quarter of an hour, with its uncertainty |
 | `drift_2023.csv` | drifts of Kirtland and White Sands |
+| `fti_2024.npz` | strength of the VIPIR echoes by band, minute and height |
 | `figure2.csv` | every value of Figure 2, eclipse and ordinary days |
 | `obscuration.npz`, `track_150km.csv` | obscuration and shadow axis at 150 km |
-| `vipir_echoes.csv`, `layers.json`, `tid_echoes.pkl` | VIPIR echoes, layers fitted to them, modelled echoes |
+| `scaled_2024.csv`, `figure10.csv` | the same for April 2024; every value of Figure 10 |
+| `directions.csv`, `east.csv`, `places.csv` | directions of the VIPIR echoes at 20:00 UT; east angle from 16 to 22 UT; echoes at 19:01, 19:20 and 19:39 UT |
+| `layers_2000.json`, `wave.json` | layers at 20:00 UT, fitted wave and slope |
+| `vipir_echoes.csv`, `layers.json`, `tid_echoes.pkl` | superseded: input and result of `tid_echoes.py` |
