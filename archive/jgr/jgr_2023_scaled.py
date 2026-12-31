@@ -12,7 +12,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from apep.jgr.jgr_timeseries_5x4 import OUT_DIR, make_figure
+from archive.jgr.jgr_timeseries_5x4 import OUT_DIR, make_figure
 
 
 def create_figure_02(output_dir=OUT_DIR, smooth=True):

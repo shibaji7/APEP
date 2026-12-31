@@ -6,7 +6,7 @@ plots.
 
 Usage (from apep_eclipse root):
 
-    conda run -n pynasonde python apep/scalling/test_adaptive_amp_gate.py
+    conda run -n pynasonde python archive/scaling/test_adaptive_amp_gate.py
 """
 
 from __future__ import annotations

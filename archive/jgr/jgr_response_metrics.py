@@ -21,7 +21,7 @@ from scipy import stats
 from scipy.signal import savgol_filter
 
 import utils
-from apep.fetch import get_bgc_iono_data
+from fetch import get_bgc_iono_data
 from apep.jgr.style import apply_jgr_style
 from pynasonde.digisonde.digi_utils import get_digisonde_info
 from pynasonde.digisonde.parsers.sao import SaoExtractor

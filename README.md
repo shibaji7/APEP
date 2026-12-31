@@ -4,19 +4,17 @@ Code for the study of the ionosphere during the solar eclipses of 14 October 202
 Digisondes, the Wallops Island VIPIR, the Millstone Hill radar and GNSS TEC.
 
 Git keeps code and setup files only. Data and figures stay on disk, in folders that git ignores: `data/`, `figures/`,
-`manuscript_figures/`, `apep/paper/results/`.
+`manuscript_figures/`, `apep/paper/results/`, `archive/data/`.
 
 ## Folders
 
 | Folder | What it holds |
 |---|---|
-| `apep/` | Shared modules: `utils`, `fetch`, `geometry`, `skymap`, `tec`, `matlab_engine`, `image`, `hf_rt_2d` |
 | `apep/paper/` | New figures of the JGR manuscript and foE scaled from raw ionograms |
-| `apep/jgr/` | Earlier figures of the JGR manuscript |
-| `apep/2023/`, `apep/2024/` | Analysis of each eclipse |
-| `apep/scalling/` | Scaling of ionograms, VIPIR echoes |
-| `apep/traces/` | Two-dimensional ray tracing |
-| `archive/` | First version of the code, not maintained; parts of it no longer run |
+| `apep/jgr/` | Earlier figures without a new version yet: TEC, contours, radar, GITM, skymaps of 2024; idealized ray tracing (settings in TOML) |
+| `apep/scalling/` | Scaling of ionograms, filter for interference, scaling of the VIPIR echoes |
+| `apep/` | Shared modules: `utils`, `geometry`, `skymap`, `tec` |
+| `archive/` | Old code, not maintained; parts of it no longer run (see the end) |
 
 ## Setup
 
@@ -39,7 +37,7 @@ python -m apep.paper.make all        # or only: raw, inputs, foe, waves, figures
 ```
 
 `make.py` holds the folders of the data at its top. Other scripts are started by their path, such as
-`python apep/2023/scaled_ion_params.py`. Each file says at its top what it needs.
+`python apep/jgr/jgr_tec.py`. Each file says at its top what it needs.
 
 ## Figure 2: foF2, foE, hmF2 and hmE of 14 October 2023
 
@@ -152,3 +150,21 @@ S2 (Kirtland skymaps) and S3 (drifts of 2024) wait for data.
 | `checks_antennas.csv`, `checks_double.csv`, `checks_north.csv` | noise and echo strength of each VIPIR antenna; heights of double echoes; north angles with all antennas |
 | `layers_2000.json`, `wave.json` | layers at 20:00 UT, fitted wave and slope |
 | `vipir_echoes.csv`, `layers.json`, `tid_echoes.pkl` | superseded: input and result of `tid_echoes.py` |
+
+## Archive
+
+| Folder | What it holds |
+|---|---|
+| `eclipse_2023/`, `eclipse_2024/` | First analysis of each eclipse |
+| `jgr/` | Scripts of manuscript figures that `apep/paper` replaced |
+| `scaling/` | Comparison of the WI937 and RADIO soundings, oblique ionograms, splitting of files, test of a filter |
+| `sporadic_e/` | Studies of sporadic E at WP937 |
+| `ray_tracing/`, `shared/` | Two-dimensional ray tracing; `fetch`, `image`, `matlab_engine` |
+| `first_version/` | Oldest version |
+| `data/` | Their data and outputs, not in git; `make.py` still reads one sounding in `compare_wi_eerie/` |
+
+Archived scripts need the shared folders in their path, for example
+
+```bash
+PYTHONPATH=.:apep:archive/shared:archive/ray_tracing python archive/jgr/jgr_2024_scaled.py
+```

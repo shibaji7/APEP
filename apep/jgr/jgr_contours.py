@@ -1,7 +1,7 @@
 """
 JGR-Style Figures S01-S05: Contour plots
 
-Wrapper around apep/2023/contours.py and apep/2024/contours.py with JGR-compliant styling.
+Wrapper around archive/eclipse_2023/contours.py and archive/eclipse_2024/contours.py with JGR-compliant styling.
 """
 
 import sys

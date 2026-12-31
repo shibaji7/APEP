@@ -28,7 +28,7 @@ MAIN = os.environ.get("APEP_MAIN", str(HERE / "apep_eclipse"))  # holds data/ an
 DATASETS = os.environ.get("APEP_DATASETS", str(HERE / "Datasets" / "Data"))
 RAW = os.environ.get("APEP_RAW", str(RESULTS / "raw"))  # where the ionograms from DIDBase are
 # raw VIPIR data of two other times, for the checks of the instrument
-OTHERS = (HERE / "es_jepa_pipeline" / "WI937_2022234011000.RIQ", HERE / "apep_eclipse" / "compare_wi_eerie" / "WI937_2024099000003.RIQ")
+OTHERS = (HERE / "es_jepa_pipeline" / "WI937_2022234011000.RIQ", HERE / "apep_eclipse" / "archive" / "data" / "compare_wi_eerie" / "WI937_2024099000003.RIQ")
 SOUNDING = os.environ.get("APEP_SOUNDING", str(HERE / "es_jepa_pipeline" / "WI937_2024099200003.RIQ"))  # raw VIPIR data of 20:00 UT
 PYTHON = os.environ.get("APEP_PYTHON", "/home/chakras4/anaconda3/envs/apep/bin/python")  # environment of env.yml
 

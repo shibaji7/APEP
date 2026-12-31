@@ -17,6 +17,7 @@
 /figures/
 /manuscript_figures/
 /tmp*/
+/archive/data/
 /build/
 /dist/
 .claude/

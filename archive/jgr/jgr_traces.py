@@ -1,7 +1,7 @@
 """
 JGR-Style Figures 10 & 11: Ray Tracing Simulations
 
-Wrapper around apep/traces/rt2d.py with JGR-compliant styling.
+Wrapper around archive/ray_tracing/rt2d.py with JGR-compliant styling.
 """
 
 import sys

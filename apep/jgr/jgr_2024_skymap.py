@@ -1,7 +1,7 @@
 """
 JGR-Style Figure 05 & S03: Skymap Stacks during 08 Apr 2024 Eclipse
 
-Wrapper around apep/2024/skymap_stack.py with JGR-compliant styling.
+Wrapper around archive/eclipse_2024/skymap_stack.py with JGR-compliant styling.
 """
 
 import sys

@@ -1,7 +1,7 @@
 """
 JGR-Style Figure 06: Doppler Response during 08 Apr 2024 Eclipse
 
-Wrapper around apep/2024/doppler_ion.py with JGR-compliant styling.
+Wrapper around archive/eclipse_2024/doppler_ion.py with JGR-compliant styling.
 """
 
 import sys

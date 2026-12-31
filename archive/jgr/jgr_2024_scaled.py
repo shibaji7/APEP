@@ -16,7 +16,7 @@ import pandas as pd
 
 sys.path.extend([str(Path(__file__).resolve().parents[1]), str(Path(__file__).resolve().parents[2])])
 
-from apep.jgr.jgr_timeseries_5x4 import (
+from archive.jgr.jgr_timeseries_5x4 import (
     OUT_DIR, STATIONS, draw_figure, find_up, frames_to_station_data, median_baseline, split_event_background,
 )
 
