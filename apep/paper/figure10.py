@@ -2,7 +2,7 @@
 
 The loss (Delta foE, Delta foF2) is the largest difference from the median of the other days, from 15 minutes before to 2 hours after the largest obscuration,
 in medians of 24 minutes. The same is done with each of the other days, which shows how large such a difference gets without an eclipse.
-foE of 2023 comes from the raw ionograms (Figure 2), foE of 2024 as the Digisondes scaled it. Local time is that of the Sun.
+foE comes from the raw ionograms (Figure 2); only that of Kirtland 2024 is as the Digisonde scaled it. Local time is that of the Sun.
 
 python -m apep.paper.figure10        (after apep.paper.scaled, apep.paper.obscuration and apep.paper.foe)
 """
@@ -56,8 +56,9 @@ def main() -> None:
                 continue
             when = np.arange(peak - BEFORE, peak + AFTER + 0.01, STEP)
             for value in ("foF2", "foE"):
-                if value == "foE" and year == 2023:
-                    e = pd.read_csv(RESULTS / f"foe_{name}.csv")
+                raw = RESULTS / f"foe_{name}{'_2024' if year == 2024 else ''}.csv"
+                if value == "foE" and raw.exists():
+                    e = pd.read_csv(raw)
                     t = e[e.hour.between(peak - BEFORE - 0.13, peak + AFTER)].pivot(index="hour", columns="day", values="foE")
                 else:
                     t = days(one, value, when)
@@ -77,7 +78,7 @@ def main() -> None:
 
 def draw(r: pd.DataFrame) -> None:
     ways = (("obscuration", r"Peak obscuration $\mathcal{O}^{\,p}_{193}$", (0.25, 0.9)), ("solar_time", "Local solar time (hours)", (8.4, 14.6)))
-    what = (("foE", r"$\Delta f_oE$ (MHz)", (0, 1.45)), ("foF2", r"$\Delta f_oF_2$ (MHz)", (0, 3.0)), ("lag", r"Lag $\tau_{F_2}$ (min)", (0, 115)))
+    what = (("foE", r"$\Delta f_oE$ (MHz)", (0, 1.05)), ("foF2", r"$\Delta f_oF_2$ (MHz)", (0, 3.0)), ("lag", r"Lag $\tau_{F_2}$ (min)", (0, 115)))
     color = {2023: f.BLUE, 2024: f.ORANGE}
     with f.page():
         fig, axes = plt.subplots(3, 2, figsize=(f.WIDTH_IN, 6.6), sharex="col", sharey="row", layout="constrained")

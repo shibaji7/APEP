@@ -3,7 +3,7 @@
 Each quarter of an hour gives a cost to every foE: the number of frequencies with an E echo above it or an F echo below it. Between both
 traces, and in the blocked bands of the sounder, the cost says nothing; there the foE of the day is the one that changes most slowly.
 
-python -m apep.paper.foe <station>        (after apep.paper.rsf)
+python -m apep.paper.foe <station>        (<station>_2024 for April 2024; after apep.paper.rsf)
 """
 
 import sys

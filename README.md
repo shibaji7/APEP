@@ -63,7 +63,18 @@ Days in October 2023: Austin and Boulder 7 to 19 (MMM), Alpena 9, 11 to 16, 18 a
 The raw ionograms of the first three are not kept. `make raw` loads them again from DIDBase into `apep/paper/results/raw/`, or into
 the folder named by the environment variable `APEP_RAW`; 14 October itself is in `Datasets/Data/didbase_raw/`.
 
-To compare after a new run, `foe_test` gave on 30 December 2026 (within half an hour of the largest obscuration):
+foE of April 2024 is made in the same way for Austin, Boulder and Alpena (`foe_<station>_2024.csv`; raw ionograms in `raw_2024/`, 16 to 22 UT, 1 to 13
+April; Alpena without 11 and 12 April, when half of them are missing). Within half an hour of the largest obscuration `foe_test` gave on 31 December 2026:
+
+| Station | Eclipse | Other days | Drop | Drop with other settings | Largest on another day | Fourth root of the sunlight |
+|---|---|---|---|---|---|---|
+| AU930_2024 | 3.36 | 3.67 | 0.32 MHz (9 %) | 0.01 to 0.69 | 0.24 | 24 % |
+| BC840_2024 | 3.16 | 3.71 | 0.55 MHz (15 %) | 0.49 to 0.62 | 0.16 | 15 % |
+| AL945_2024 | 2.78 | 3.53 | 0.75 MHz (21 %) | 0.61 to 0.80 | 0.11 | 21 % |
+
+Austin has few E echoes in 2024, so its value is not reliable. Its F echoes down to 2.9 MHz give an upper limit of foE (triangles in `figure2_2024.py`).
+
+For 2023, to compare after a new run, `foe_test` gave on 30 December 2026 (within half an hour of the largest obscuration):
 
 | Station | Eclipse (MHz) | Other days (MHz) | Drop (MHz) | Drop with other settings (MHz) |
 |---|---|---|---|---|
@@ -93,7 +104,7 @@ The phase of the echoes against frequency gives the same delay to within 0.5 km.
 ## Figure 10: losses in both eclipses
 
 `figure10.py` treats both years alike: largest difference from the median of the other days, from 15 minutes before to 2 hours after the
-largest obscuration. Local time is that of the Sun, not of the clock. foE of 2024 is as scaled by the Digisondes, and White Sands 2024 is taken
+largest obscuration. Local time is that of the Sun, not of the clock. foE is from the raw ionograms, only that of Kirtland 2024 is as scaled by the Digisonde, and White Sands 2024 is taken
 from Table 3 of the manuscript. Both are less certain than the rest, which the caption says.
 
 ## Figures 11 to 13: directions of the VIPIR echoes and the wave
@@ -107,9 +118,23 @@ from Table 3 of the manuscript. Both are less certain than the rest, which the c
 - **Check.** The fit uses fast rays without a magnetic field; `figure_rays_3d.py` finds the same echoes with the O-mode rays of skymamba.
 - **Loops.** In the fitted wave every echo goes up and down the same path. Figure 12 shows an idealized wave (80 km, 20 %) that is not fitted
   to anything, at two times four minutes apart: it focuses the rays, and some go up on one side and come back on the other. `figure12.py draw` redraws it from the kept rays. Figure 13 c, d uses the fitted wave.
-- **For the supplement:** `figure_heights.py`, `figure_places.py`, `figure_directions.py` and `figure_wave_fit.py`; `figure_rays_3d.py` and `figure_rays_map.py` show the fitted wave in 3-D and Figure 12 in 3-D.
+- **Other views:** `figure_rays_3d.py` shows the fitted wave in 3-D, `figure_rays_map.py` shows Figure 12 in 3-D.
 
 `figure_tid_3d.py` and `tid_echoes.py` are superseded: their wave runs north, chosen from the wrong north values.
+
+## Supplement
+
+| Figure | Script | What it shows |
+|---|---|---|
+| S1 | `figure2_2024.py` | Figure 2 for 8 April 2024, foE of Austin, Boulder and Alpena from the raw ionograms; White Sands is missing |
+| S4 | `figure_heights.py` | VIPIR echoes at the times of Figure 11, east position against height |
+| S5 | `figure_places.py` | VIPIR echoes at 20:00 UT without the faulty antenna |
+| S6 | `figure_directions.py` | east angle of the VIPIR echoes from 16 to 22 UT |
+| S7 | `figure_wave_fit.py` | fitted wave against the measured angles |
+| S8 | `checks.py`, `figure_checks.py` | faulty antenna and height correction, from three raw soundings |
+| S9 | `figure_foe_all.py` | new foE of 2023 against that of the autoscaler |
+
+S2 (Kirtland skymaps) and S3 (drifts of 2024) wait for data.
 
 ## Results of `apep/paper` (in `apep/paper/results/`, not in git)
 
@@ -124,5 +149,6 @@ from Table 3 of the manuscript. Both are less certain than the rest, which the c
 | `obscuration.npz`, `track_150km.csv` | obscuration and shadow axis at 150 km |
 | `scaled_2024.csv`, `figure10.csv` | the same for April 2024; every value of Figure 10 |
 | `directions.csv`, `east.csv`, `places.csv` | directions of the VIPIR echoes at 20:00 UT; east angle from 16 to 22 UT; echoes at 19:01, 19:20 and 19:39 UT |
+| `checks_antennas.csv`, `checks_double.csv`, `checks_north.csv` | noise and echo strength of each VIPIR antenna; heights of double echoes; north angles with all antennas |
 | `layers_2000.json`, `wave.json` | layers at 20:00 UT, fitted wave and slope |
 | `vipir_echoes.csv`, `layers.json`, `tid_echoes.pkl` | superseded: input and result of `tid_echoes.py` |

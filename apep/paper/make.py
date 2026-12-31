@@ -2,11 +2,11 @@
 
 python -m apep.paper.make raw | inputs | foe | waves | figures | all
 
-raw      raw ionograms of Austin, Boulder and Alpena from DIDBase (0.5 GB, about 20 minutes; days already there are left alone)
+raw      raw ionograms of Austin, Boulder and Alpena from DIDBase, both years (1.2 GB, about 45 minutes; days already there are left alone)
 inputs   shadow axis, obscuration, scaled values and drifts of the Digisondes, VIPIR echoes, their strength and directions
-foe      echoes of the raw ionograms, foE of the five stations, and how far it depends on the settings
+foe      echoes of the raw ionograms, foE of the five stations in 2023 and of three in 2024, and how far it depends on the settings
 waves    layers above Wallops, and the wave and slope that fit the directions of the echoes (needs a graphics card, about 2 minutes)
-figures  Figures 1 to 3, 7 and 10 to 13, four for the supplement, foE beside the echoes, and all figures on A4 pages
+figures  Figures 1 to 3, 7 and 10 to 13, seven for the supplement, foE beside the echoes, and all figures on A4 pages
 
 Start it in the environment of ``env_figures.yml``. Two steps need pynasonde or pyarrow and run with the Python of the environment of
 ``env.yml``. The folders below can be changed with the environment variables of the same name.
@@ -27,6 +27,8 @@ HERE = Path("/home/chakras4/Research/ERAUCodeBase")
 MAIN = os.environ.get("APEP_MAIN", str(HERE / "apep_eclipse"))  # holds data/ and figures/
 DATASETS = os.environ.get("APEP_DATASETS", str(HERE / "Datasets" / "Data"))
 RAW = os.environ.get("APEP_RAW", str(RESULTS / "raw"))  # where the ionograms from DIDBase are
+# raw VIPIR data of two other times, for the checks of the instrument
+OTHERS = (HERE / "es_jepa_pipeline" / "WI937_2022234011000.RIQ", HERE / "apep_eclipse" / "compare_wi_eerie" / "WI937_2024099000003.RIQ")
 SOUNDING = os.environ.get("APEP_SOUNDING", str(HERE / "es_jepa_pipeline" / "WI937_2024099200003.RIQ"))  # raw VIPIR data of 20:00 UT
 PYTHON = os.environ.get("APEP_PYTHON", "/home/chakras4/anaconda3/envs/apep/bin/python")  # environment of env.yml
 
@@ -43,6 +45,9 @@ STATIONS = {
     "KR835": (Path(DATASETS, "KAFB_Extracted"), 13.4, 22, october(*range(7, 22))),
     "WS833": (Path(DATASETS, "WSMR_Extracted"), 13.4, 22, october(*range(7, 22))),
 }
+
+APRIL = [f"2024-04-{d:02d}" for d in range(1, 14)]  # Austin, Boulder and Alpena, 16 to 22 UT
+RAW_2024 = Path(RAW + "_2024")
 
 
 def run(step: str, *args, python: str = sys.executable) -> None:
@@ -64,28 +69,36 @@ def raw() -> None:
     """The eclipse day is already in the data folder; the other days are loaded with the login of didbase_eclipse_pipeline.py."""
     jobs = []
     for s, kind in (("AU930", "MMM"), ("BC840", "MMM"), ("AL945", "RSF")):
+        (RAW_2024 / s).mkdir(parents=True, exist_ok=True)
+        if not (RAW_2024 / s / "2024-04-08").exists():
+            (RAW_2024 / s / "2024-04-08").symlink_to(Path(DATASETS, "didbase_raw", s, "2024-04-08"))
+        jobs.append((RAW_2024, s, kind, 16, 22, [d for d in APRIL if d != "2024-04-08"]))
         folder, _, _, days = STATIONS[s]
         folder.mkdir(parents=True, exist_ok=True)
         if not (folder / "2023-10-14").exists():
             (folder / "2023-10-14").symlink_to(Path(DATASETS, "didbase_raw", s, "2023-10-14"))
-        jobs.append((s, kind, [d for d in days if d != "2023-10-14"]))
+        jobs.append((RAW, s, kind, 14, 21, [d for d in days if d != "2023-10-14"]))
     with ThreadPoolExecutor(3) as pool:
-        for job in [pool.submit(run, "ionograms", Path(DATASETS).parent, RAW, s, kind, 14, 21, *days, python=PYTHON) for s, kind, days in jobs]:
+        for job in [pool.submit(run, "ionograms", Path(DATASETS).parent, to, s, kind, first, last, *days, python=PYTHON) for to, s, kind, first, last, days in jobs]:
             job.result()
 
 
 def inputs() -> None:
-    with ThreadPoolExecutor(7) as pool:
+    with ThreadPoolExecutor(8) as pool:
         for job in [pool.submit(run, "drift", DATASETS), pool.submit(run, "track", f"{MAIN}/data"), pool.submit(run, "obscuration", f"{MAIN}/data"),
                     pool.submit(run, "scaled", MAIN, DATASETS, python=PYTHON),
+                    pool.submit(run, "checks", f"{MAIN}/figures/2024/vipir/per_file", *OTHERS, SOUNDING, python=PYTHON),
                     pool.submit(run, "directions", SOUNDING, f"{MAIN}/figures/2024/vipir/per_file", python=PYTHON), *(pool.submit(run, step, f"{MAIN}/figures/2024/vipir/per_file", python=PYTHON) for step in ("vipir", "fti"))]:  # fmt: skip
             job.result()
 
 
 def foe() -> None:
     together(*(("rsf", folder, s, first, last, *days) for s, (folder, first, last, days) in STATIONS.items()))
-    together(*(("foe", s) for s in STATIONS))
-    together(*(("foe_test", s) for s in STATIONS))
+    april = ("AU930", "BC840", "AL945")
+    together(*(("rsf", RAW_2024 / s, f"{s}_2024", 16, 22.02, *APRIL) for s in april[:2]), ("rsf", RAW_2024 / "AL945", "AL945_2024", 16, 22.02, *(d for d in APRIL if d[-2:] not in ("11", "12"))))  # half of those days is missing
+    names = (*STATIONS, *(f"{s}_2024" for s in april))
+    together(*(("foe", s) for s in names))
+    together(*(("foe_test", s) for s in names))
 
 
 def waves() -> None:
@@ -95,13 +108,14 @@ def waves() -> None:
 
 
 def figures() -> None:
-    together(("figure1",), ("figure2",), ("figure3",), ("figure7",), *((f"figure{k}",) for k in (10, 11, 13)), ("figure_directions",), ("figure_heights",), ("figure_places",), ("figure_wave_fit",), ("figure_rays_3d",), *(("figure_foe", s) for s in STATIONS))
+    together(("figure1",), ("figure2",), ("figure3",), ("figure7",), *((f"figure{k}",) for k in (10, 11, 13)), ("figure_directions",), ("figure_heights",), ("figure_places",), ("figure_wave_fit",), ("figure2_2024",), ("figure_checks",), ("figure_foe_all",), ("figure_rays_3d",), *(("figure_foe", s) for s in STATIONS))
     run("figure12")  # uses twelve processes of its own
     run("figure_rays_map")
     proof(["figure1", "figure2", "figure3", "figure7", "figure10", "figure11", "figure12", "figure13"])
+    proof(["figure2_2024", "figure_heights", "figure_places", "figure_directions", "figure_wave_fit", "figure_checks", "figure_foe_all"], "supplement_a4_proof")
 
 
-def proof(names: list[str]) -> None:
+def proof(names: list[str], to: str = "figures_a4_proof") -> None:
     """The figures at their own size on A4 pages, without captions."""
     pages = r"\newpage\vspace*{\fill}".join(rf"\includegraphics{{{n}.pdf}}\vspace*{{\fill}}" for n in names)
     text = (r"\documentclass[a4paper]{article}\usepackage[a4paper,margin=25mm]{geometry}\usepackage{graphicx}\pagestyle{empty}\parindent0pt"
@@ -109,7 +123,7 @@ def proof(names: list[str]) -> None:
     with tempfile.TemporaryDirectory() as folder:
         Path(folder, "a4.tex").write_text(text)
         subprocess.run(["pdflatex", "-interaction=nonstopmode", "a4.tex"], cwd=folder, env={**os.environ, "TEXINPUTS": f"{FIGURES}:"}, check=True, capture_output=True)
-        (FIGURES / "figures_a4_proof.pdf").write_bytes(Path(folder, "a4.pdf").read_bytes())
+        (FIGURES / f"{to}.pdf").write_bytes(Path(folder, "a4.pdf").read_bytes())
 
 
 if __name__ == "__main__":

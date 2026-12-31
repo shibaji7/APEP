@@ -1,6 +1,8 @@
 """Fast reader of Digisonde RSF ionograms: the same amplitudes as pynasonde, in milliseconds.
 
 python -m apep.paper.rsf <folder with one folder per day> <station> <first hour> <last hour> <days ...>
+
+The station is only the name of the result: <station>_2024 for April 2024.
 """
 
 import sys

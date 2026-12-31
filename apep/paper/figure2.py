@@ -26,7 +26,7 @@ FROM, TO = 14, 21
 TOWN = {"AU930": "Austin", "BC840": "Boulder", "AL945": "Alpena", "KR835": "Kirtland", "WS833": "White Sands"}
 COLUMNS = (("$f_oF_2$ (MHz)", (7.8, 12.8), (8, 9, 10, 11, 12), ("foF2",)), ("$f_oE$ (MHz)", (2.2, 4.2), (2.5, 3, 3.5, 4), ("foE",)),
            ("$h_mF_2$, $h_mE$ (km)", (75, 385), (100, 200, 300), ("hmF2", "hmE")))  # fmt: skip
-SPREAD = {"foF2": 0.5, "hmF2": 15, "hmE": 15}  # MHz and km; soundings that differ by more give an uncertain value
+SPREAD = {"foF2": 0.5, "foE": 0.3, "hmF2": 15, "hmE": 15}  # MHz and km; soundings that differ by more give an uncertain value
 SHADE = LinearSegmentedColormap.from_list("shade", ["#ffffff", "#c3c3cc"])
 FULL = 0.65  # covered part drawn darkest
 
@@ -40,12 +40,12 @@ def backdrop(ax, when: np.ndarray, covered: np.ndarray, limits: tuple[float, flo
     ax.vlines(when[np.nanargmax(covered)], *limits, color=f.SOFT, lw=0.9, zorder=1)
 
 
-def quarters(d: pd.DataFrame, value: str) -> pd.DataFrame:
+def quarters(d: pd.DataFrame, value: str, first: float = FROM, last: float = TO) -> pd.DataFrame:
     """Median of the soundings around every quarter of an hour of each day, half the width of their middle 68 %, and whether to trust it."""
     hour, day = ((d.time - d.time.dt.normalize()) / pd.Timedelta("1h")).to_numpy(), d.time.dt.day.to_numpy()
     out = []
     for k in np.unique(day):
-        for t in np.arange(FROM, TO + 0.01, WINDOW):
+        for t in np.arange(first, last + 0.01, WINDOW):
             x = d[value].to_numpy()[(day == k) & (abs(hour - t) <= HALF)]
             x = x[np.isfinite(x)]
             if len(x):
@@ -54,9 +54,9 @@ def quarters(d: pd.DataFrame, value: str) -> pd.DataFrame:
     return pd.DataFrame(out, columns=["day", "hour", "value", "off", "sure"])
 
 
-def e_layer(name: str) -> pd.DataFrame:
+def e_layer(name: str, first: float = FROM, last: float = TO) -> pd.DataFrame:
     d = pd.read_csv(RESULTS / f"foe_{name}.csv")
-    return d[d.hour.between(FROM, TO)].assign(value=d.foE, sure=d.room < TIGHT)
+    return d[d.hour.between(first, last)].assign(value=d.foE, sure=d.room < TIGHT)
 
 
 def usual(ax, days: pd.DataFrame, least: float | None = None) -> None:
@@ -66,9 +66,9 @@ def usual(ax, days: pd.DataFrame, least: float | None = None) -> None:
     ax.plot(days.index, days.median(axis=1), color=f.INK, lw=1.1, zorder=3)
 
 
-def draw(ax, d: pd.DataFrame, color: str, limits: tuple[float, float]) -> None:
-    usual(ax, d[d.day != DAY.day].pivot(index="hour", columns="day", values="value"))
-    one = d[d.day == DAY.day]
+def draw(ax, d: pd.DataFrame, color: str, limits: tuple[float, float], day: int = DAY.day) -> None:
+    usual(ax, d[d.day != day].pivot(index="hour", columns="day", values="value"))
+    one = d[d.day == day]
     for rows, face in ((one[one.sure], color), (one[~one.sure], "white")):
         ax.errorbar(rows.hour, rows.value, rows.off, fmt="o", ms=2.8, color=color, mfc=face, mew=0.7, elinewidth=0.7, zorder=4)
     assert one.value.between(*limits).all(), "a point lies outside the panel"

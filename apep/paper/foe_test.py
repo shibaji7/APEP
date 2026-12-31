@@ -1,6 +1,6 @@
-"""How far the drop of foE during the eclipse of 2023 depends on the settings of ``foe.py``, and how large it is on ordinary days.
+"""How far the drop of foE during an eclipse depends on the settings of ``foe.py``, and how large it is on ordinary days.
 
-python -m apep.paper.foe_test <station>        (after apep.paper.rsf and apep.paper.obscuration)
+python -m apep.paper.foe_test <station>        (<station>_2024 for April 2024; after apep.paper.rsf and apep.paper.obscuration)
 
 The drop is the median of the other days minus the eclipse day, within half an hour of the largest obscuration.
 """
@@ -12,14 +12,14 @@ import pandas as pd
 
 from . import foe, obscuration
 
-DAY = 14
-TIMES = np.arange(14, 20.01, foe.WINDOW)
+EVENT = {2023: (14, np.arange(14, 20.01, foe.WINDOW)), 2024: (8, np.arange(16, 21.76, foe.WINDOW))}  # day, hours
 OTHERS = (dict(half=0.13), dict(half=0.35), dict(change=0.06), dict(change=0.2), dict(wrong=0.7), dict(wrong=3))
 
 
-def drops(v: dict, peak: float, half: float = foe.HALF, change: float = foe.CHANGE, wrong: float = foe.WRONG) -> tuple[float, float, float, float]:
+def drops(v: dict, year: int, peak: float, half: float = foe.HALF, change: float = foe.CHANGE, wrong: float = foe.WRONG) -> tuple[float, float, float, float]:
     """foE of the eclipse day and of the others, the drop, and the largest drop of another day (MHz)."""
     hour, day, mhz, km, db = (v[k] for k in ("hour", "day", "mhz", "km", "db"))
+    DAY, TIMES = EVENT[year]
     usual, foe.CHANGE = foe.CHANGE, change
     days = {}
     for d in np.unique(day):
@@ -40,10 +40,12 @@ def drops(v: dict, peak: float, half: float = foe.HALF, change: float = foe.CHAN
 
 def main(station: str) -> None:
     v = foe.vertical(station)
-    when, covered = obscuration.nearest(2023, *obscuration.STATIONS[station])
+    name, _, year = station.partition("_")
+    year = int(year or 2023)
+    when, covered = obscuration.nearest(year, *obscuration.STATIONS[name])
     peak = when[np.nanargmax(covered)]
-    one, rest, drop, other = drops(v, peak)
-    changed = [drops(v, peak, **k)[2] for k in OTHERS]
+    one, rest, drop, other = drops(v, year, peak)
+    changed = [drops(v, year, peak, **k)[2] for k in OTHERS]
     sun = 1 - np.interp(np.linspace(peak - 0.4, peak + 0.6, 20), when, covered)
     print(f"{station}: eclipse {one:.2f}, {len(np.unique(v['day'])) - 1} other days {rest:.2f}, drop {drop:.2f} MHz ({100 * drop / rest:.0f} %), "
           f"other settings {min(changed):.2f} to {max(changed):.2f}, largest on another day {other:.2f}, fourth root of the sunlight {100 * (1 - (sun**0.25).mean()):.0f} %")  # fmt: skip
