@@ -39,6 +39,35 @@ def date_string(date, label_style="web"):
     return date_str
 
 
+def label_station(ax, lon, lat, name, offset, fontsize=4.5):
+    transform = cartopy.crs.PlateCarree()._as_mpl_transform(ax)
+    ax.annotate(
+        name,
+        xy=(lon, lat),
+        xycoords=transform,
+        xytext=offset,
+        textcoords="offset points",
+        fontsize=fontsize,
+        color="k",
+        ha="center",
+        va="center",
+        bbox=dict(
+            boxstyle="round,pad=0.12",
+            facecolor="white",
+            edgecolor="none",
+            alpha=0.75,
+        ),
+        arrowprops=dict(
+            arrowstyle="-",
+            color="0.25",
+            linewidth=0.35,
+            shrinkA=1,
+            shrinkB=2,
+        ),
+        zorder=6,
+    )
+
+
 class CartoBase(GeoAxes):
     name = "CartoBase"
 
@@ -284,23 +313,17 @@ def create_map(
         color="m",
         s=5,
     )
-    xoffset = [-1, 1, -1, 1, 1, 1, -1]
-    yoffset = [1, -1, 1, -1, -2, -1, 1]
-    j = 0
+    label_offsets_2024 = {
+        "AL945": (18, 0),
+        "AU930": (12, -12),
+        "BC840": (-10, 16),
+        "KR835": (-34, 2),
+        "WS833": (-34, -13),
+        "WP937": (24, 10),
+        "WI937": (22, -10),
+    }
     for lat, lon, name in zip(stations_lats, stations_lons, names):
-        xyz = ax.projection.transform_points(
-            cartopy.crs.PlateCarree(),
-            np.array([lon]), np.array([lat])
-        )
-        ax.text(
-            lon+xoffset[j],
-            lat+yoffset[j],
-            name,
-            transform=cartopy.crs.PlateCarree(),
-            fontsize=4,
-            color="k",
-        )
-        j+=1
+        label_station(ax, lon, lat, name, label_offsets_2024[name])
     ax.text(0.05, 1.05, "(B) 8 April, 2024 GAE", ha="left", va="center", transform=ax.transAxes)
 
     # this creats a 'geoaxes' object and sets the projection to a cool looking orthographic projection
@@ -387,21 +410,15 @@ def create_map(
         color="m",
         s=5,
     )
-    j=0
+    label_offsets_2023 = {
+        "AL945": (18, 0),
+        "AU930": (20, -2),
+        "BC840": (18, 0),
+        "KR835": (-24, -10),
+        "WS833": (20, -12),
+    }
     for lat, lon, name in zip(stations_lats, stations_lons, names):
-        xyz = ax.projection.transform_points(
-            cartopy.crs.PlateCarree(),
-            np.array([lon]), np.array([lat])
-        )
-        ax.text(
-            lon+xoffset[j],
-            lat+yoffset[j],
-            name,
-            transform=cartopy.crs.PlateCarree(),
-            fontsize=4,
-            color="k",
-        )
-        j+=1
+        label_station(ax, lon, lat, name, label_offsets_2023[name])
     ax.text(-0.05, 0.99, "Coords: Geo", ha="left", va="top", rotation=90, transform=ax.transAxes)
     ax.text(0.05, 1.05, "(A) 14 October, 2023 GAE", ha="left", va="center", transform=ax.transAxes)
 
@@ -420,6 +437,11 @@ def create_map(
     )
     plt.savefig(
         "manuscript_figures/Figure01.png",
+        dpi=1000,
+        bbox_inches="tight",
+    )
+    plt.savefig(
+        "manuscript_figures/jgr/Figure01.png",
         dpi=1000,
         bbox_inches="tight",
     )

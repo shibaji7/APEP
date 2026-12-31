@@ -115,6 +115,9 @@ def create_skymaps_panels(
     file_ext="_150km_193_1.nc",
     data_folder="data/2023/mask/",
 ):
+    panel_text_size = max(12, font_size - 3)
+    direction_text_size = max(10, font_size - 5)
+
     skyplot = SkySummaryPlots(
         fig_title="",
         nrows=nrows,
@@ -163,15 +166,38 @@ def create_skymaps_panels(
             clim=[-0.25, 0.25],
             rlim=6,
             cbar=i==len(files)-1,
+            txt_fontsize=panel_text_size,
         )
         ax = skyplot.axes[skyplot.n_sub_plots-1]
+        for txt in ax.texts:
+            content = txt.get_text()
+            if "UT" in content:
+                txt.set_fontsize(panel_text_size)
+                txt.set_bbox(
+                    dict(facecolor="white", edgecolor="none", alpha=0.72, pad=1.3)
+                )
+            elif content in ("East", "North"):
+                txt.set_fontsize(direction_text_size)
         im = ax.pcolormesh(theta, r, p, cmap="gray_r", vmax=1, vmin=0, alpha=0.4)
         ax.set_rmax(6)
         if i==3:
             skyplot._add_colorbar(im, skyplot.fig, ax, r"$\mathcal{O}_{193}$", [0.05, 0.0125, 0.015, 0.5])
         
     ax = skyplot.fig.get_axes()[0]
-    ax.text(-0.1, 0.99, fig_title, ha="left", va="top", transform=ax.transAxes, rotation=90)
+    ax.text(
+        -0.1,
+        0.99,
+        fig_title,
+        ha="left",
+        va="top",
+        transform=ax.transAxes,
+        rotation=90,
+        fontsize=font_size,
+    )
+    for cax in skyplot.fig.axes:
+        if getattr(cax, "name", "") != "polar":
+            cax.tick_params(labelsize=max(9, font_size - 5))
+            cax.yaxis.label.set_size(max(10, font_size - 4))
     skyplot.save(fname)
     skyplot.close()
     return

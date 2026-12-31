@@ -18,7 +18,7 @@ from pynasonde.vipir.riq.parsers.read_riq import VIPIR_VERSION_MAP, RiqDataset
 
 
 def load_echoes(
-    fname,
+    fnames: list[str],
     snr_threshold_db=3.0,
     ep_max_deg=90.0,
     dbscan_enabled=True,
@@ -46,32 +46,36 @@ def load_echoes(
     label : str
         Short human-readable label derived from the filename.
     """
-    riq = RiqDataset.create_from_file(
-        fname,
-        unicode="latin-1",
-        vipir_config=VIPIR_VERSION_MAP.configs[1],
-    )
+    riqs, extractors = [], []
+    for fname in fnames:
+        riq = RiqDataset.create_from_file(
+            fname,
+            unicode="latin-1",
+            vipir_config=VIPIR_VERSION_MAP.configs[1],
+        )
+        riqs.append(riq)
 
-    print(f"Loaded RIQ : {fname}")
-    print(f"  Pulsets  : {len(riq.pulsets)}")
-    print(f"  Receivers: {riq.sct.station.rx_count}")
-    print(f"  Freq start: {riq.sct.frequency.base_start:.1f} kHz")
-    print(f"  Freq end  : {riq.sct.frequency.base_end:.1f} kHz")
-    print(f"  Freq steps: {riq.sct.frequency.base_steps}")
-    print(f"  Log step  : {riq.sct.frequency.log_step:.4f} (fraction)")
-    print(f"  Linear step: {riq.sct.frequency.linear_step:.2f} kHz")
-    print(f"  tune_type  : {riq.sct.frequency.tune_type}")
-    print(f"  pulse_count: {riq.sct.frequency.pulse_count}")
-    extractor = EchoExtractor(
-        sct=riq.sct,
-        pulsets=riq.pulsets,
-        snr_threshold_db=snr_threshold_db,
-        min_height_km=60.0,
-        max_height_km=1000.0,
-        min_rx_for_direction=3,
-        max_echoes_per_pulset=5,
-    )
-    extractor.extract()
+        print(f"Loaded RIQ : {fname}")
+        print(f"  Pulsets  : {len(riq.pulsets)}")
+        print(f"  Receivers: {riq.sct.station.rx_count}")
+        print(f"  Freq start: {riq.sct.frequency.base_start:.1f} kHz")
+        print(f"  Freq end  : {riq.sct.frequency.base_end:.1f} kHz")
+        print(f"  Freq steps: {riq.sct.frequency.base_steps}")
+        print(f"  Log step  : {riq.sct.frequency.log_step:.4f} (fraction)")
+        print(f"  Linear step: {riq.sct.frequency.linear_step:.2f} kHz")
+        print(f"  tune_type  : {riq.sct.frequency.tune_type}")
+        print(f"  pulse_count: {riq.sct.frequency.pulse_count}")
+        extractor = EchoExtractor(
+            sct=riq.sct,
+            pulsets=riq.pulsets,
+            snr_threshold_db=snr_threshold_db,
+            min_height_km=60.0,
+            max_height_km=1000.0,
+            min_rx_for_direction=3,
+            max_echoes_per_pulset=5,
+        )
+        extractor.extract()
+        extractors.append(extractor)
 
     filt = IonogramFilter(
         rfi_enabled=True,
@@ -100,7 +104,7 @@ def load_echoes(
         temporal_enabled=False,
     )
 
-    df = filt.filter(extractor)
+    df = filt.filter(extractors)
 
     import os
 

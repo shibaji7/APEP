@@ -324,7 +324,7 @@ def plot_multi_band_fti(
     fig.tight_layout(rect=[0.03, 0.1, 0.9, 0.94])
     fig_file.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(fig_file, dpi=300)
-    os.system(f"cp {fig_file}  manuscript_figures/Figure07.png")
+    os.system(f"cp {fig_file}  manuscript_figures/Figure08.png")
     plt.close(fig)
     logger.info(f"Saved multi-band FTI figure to {fig_file}")
 

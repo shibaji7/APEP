@@ -133,7 +133,7 @@ def main():
     )
     import os
     os.system(f"cp {out_dir}/sky_stack_WS833.png  manuscript_figures/Figure05.png")
-    os.system(f"cp {out_dir}/sky_stack_KR835.png  manuscript_figures/FigureS04.png")
+    os.system(f"cp {out_dir}/sky_stack_KR835.png  manuscript_figures/FigureS03.png")
 
 
 if __name__ == "__main__":
