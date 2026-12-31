@@ -3,7 +3,7 @@
 The net lies along the direction of the wave, where all returns are: 0.42 to both sides (25 degrees), 0.06 across. Each triangle of it whose landing points
 enclose the sounder starts a search; searches that end in the same ray count once.
 
-python -m apep.paper.returns [MHz ...]        (20 processes, about two minutes)
+python -m apep.paper.returns [MHz ...]        (after apep.paper.wavefit; 20 processes, about two minutes)
 """
 
 import pickle
@@ -19,10 +19,9 @@ import numpy as np
 from . import figure12 as g
 from . import wallops as w
 from . import wavefit as v
-from .rsf import RESULTS
 
-KEPT = RESULTS / "returns_figure12.pkl"
-MHZ = (4.5, 5.5, 6.0, 6.5, 7.0, 7.5, 8.0)
+KEPT = g.RETURNS
+MHZ = tuple(g.COLORS)
 ALONG, ACROSS = np.arange(-0.42, 0.4201, 0.006), np.arange(-0.06, 0.0601, 0.012)
 
 

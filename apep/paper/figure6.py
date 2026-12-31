@@ -20,7 +20,7 @@ from .rsf import RESULTS
 
 SHIFT = LinearSegmentedColormap.from_list("shift", ["#a63603", "#f47230", "#f7b48f", "#fffdf7", "#9cc6f5", "#257de0", "#0b3c86"])
 MOST = 0.5  # Hz, end of the colours
-EDGE, RINGS = 14, (5, 10)  # degrees of zenith angle
+EDGE, RINGS = 11, (5, 10)  # degrees of zenith angle; the first pictures end at 11.1
 
 
 def zenith(time: pd.Timestamp, lat: float, lon: float) -> float:
@@ -63,7 +63,8 @@ def main(station: str, year: str, name: str) -> None:
             print(f"{t:%H:%M:%S} {len(e):5d} echoes, {100 * lost:.1f} % outside the circle; median {np.median(e.x):+.1f} east {np.median(e.y):+.1f} north, {np.median(e.doppler_hz):+.2f} Hz")
             if k == 0:
                 box = dict(fc="white", ec="none", pad=0.6, alpha=0.85)
-                for x, y, word in (*((r * np.cos(-np.pi / 4), r * np.sin(-np.pi / 4), f"{r}°") for r in RINGS), (0, EDGE * 0.9, "N"), (EDGE * 0.9, 0, "E")):
+                side = min(np.radians((-45, -135, 135, 45)), key=lambda a: sum((np.hypot(e.x - r * np.cos(a), e.y - r * np.sin(a)) < 1.6).sum() for r in RINGS))  # where the words hide the fewest echoes
+                for x, y, word in (*((r * np.cos(side), r * np.sin(side), f"{r}°") for r in RINGS), (0, EDGE * 0.9, "N"), (EDGE * 0.9, 0, "E")):
                     ax.text(x, y, word, fontsize=7.2, ha="center", va="center", bbox=box, zorder=3)
         for ax in axes.flat[len(times):]:
             ax.axis("off")

@@ -8,7 +8,7 @@ from matplotlib.colors import LinearSegmentedColormap
 from skymamba import plots, plots3d
 
 FIGURES = Path(__file__).resolve().parents[2] / "manuscript_figures" / "jgr_v2"
-PRINTED = {**{f"figure{k}": f"Figure{k:02d}" for k in range(1, 14)}, "figure2_2024": "FigureS01", "figure_wave_fit": "FigureS04", "figure_checks": "FigureS05"}
+PRINTED = {**{f"figure{k}": f"Figure{k:02d}" for k in range(1, 14)}, "figure2_2024": "FigureS01", "figure6_kirtland": "FigureS02", "figure3_2024": "FigureS03", "figure_foe_all": "FigureS04", "figure_rays_map": "FigureS05"}
 """Names in the manuscript and its supplement. These figures are also written as PDF if the variable APEP_PDF names a folder (``make pdf``)."""
 WIDTH_IN = 6.3
 """Width of the text on an A4 page with margins of 25 mm. Figures are drawn at this size and must go in at 100 %, so that 8 points stay 8."""

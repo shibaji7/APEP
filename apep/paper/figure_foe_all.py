@@ -1,4 +1,4 @@
-"""For the supplement: foE of 14 October 2023 from the raw ionograms beside that of the autoscaler, all five stations.
+"""Figure S4 of the supplement: foE of 14 October 2023 from the raw ionograms beside that of the autoscaler, all five stations.
 
 python -m apep.paper.figure_foe_all        (after apep.paper.scaled, apep.paper.rsf and apep.paper.foe)
 """

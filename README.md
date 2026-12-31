@@ -115,7 +115,7 @@ from Table 3 of the manuscript. Both are less certain than the rest, which the c
 - **Not reproduced:** the second echo at 3.1 to 3.6 MHz, and the swing that is missing at 7 MHz around 20:12 UT.
 - **Check.** The fit uses fast rays without a magnetic field; `figure_rays_3d.py` finds the same echoes with the O-mode rays of skymamba.
 - **Loops.** In the fitted wave every echo goes up and down the same path. Figure 12 shows an idealized wave (80 km, 20 %) that is not fitted
-  to anything, at two times four minutes apart: it focuses the rays, and some go up on one side and come back on the other. `figure12.py draw` redraws it from the kept rays. Figure 13 c, d uses the fitted wave.
+  to anything, at two times four minutes apart: it focuses the rays, and some go up on one side and come back on the other. `returns.py` finds every ray that comes back to the sounder; `figure12.py draw` redraws the figure from the kept rays. Figure 13 c, d uses the fitted wave.
 - **Other views:** `figure_rays_3d.py` shows the fitted wave in 3-D, `figure_rays_map.py` shows Figure 12 in 3-D.
 
 `figure_tid_3d.py` and `tid_echoes.py` are superseded: their wave runs north, chosen from the wrong north values.
@@ -125,14 +125,17 @@ from Table 3 of the manuscript. Both are less certain than the rest, which the c
 | Figure | Script | What it shows |
 |---|---|---|
 | S1 | `figure2_2024.py` | Figure 2 for 8 April 2024, foE of Austin, Boulder and Alpena from the raw ionograms; White Sands is missing |
-| S4 | `figure_heights.py` | VIPIR echoes at the times of Figure 11, east position against height |
-| S5 | `figure_places.py` | VIPIR echoes at 20:00 UT without the faulty antenna |
-| S6 | `figure_directions.py` | east angle of the VIPIR echoes from 16 to 22 UT |
-| S7 | `figure_wave_fit.py` | fitted wave against the measured angles |
-| S8 | `checks.py`, `figure_checks.py` | faulty antenna and height correction, from three raw soundings |
-| S9 | `figure_foe_all.py` | new foE of 2023 against that of the autoscaler |
+| S2 | `pictures.py`, `figure6.py` | skymaps of Kirtland on 8 April 2024; the same script draws Figure 6 (White Sands) |
+| S3 | `pictures.py`, `figure3_2024.py` | drifts of Kirtland and White Sands on 8 April 2024 |
+| S4 | `figure_foe_all.py` | new foE of 2023 against that of the autoscaler |
+| S5 | `figure_rays_map.py` | the rays of Figure 12 in 3-D |
 
-S2 (Kirtland skymaps) and S3 (drifts of 2024) wait for data.
+The raw skymaps and drifts of 2024 are not at hand. `pictures.py` reads them back from the first pictures, whose dots lie on a known grid. Tested
+on 16 skymaps of 2023 with known values: 97 % of the places found, none invented, 99 % with the right Doppler shift. Not in the pictures: echoes
+farther than 11 degrees from the vertical, how many echoes share a place, and Doppler shifts beyond 0.5 Hz. For the raw files use `skymap.py`.
+
+Not in the paper: `figure_heights.py`, `figure_places.py`, `figure_directions.py` (views of the VIPIR echoes), `figure_wave_fit.py` (fitted wave
+against the measured angles), `checks.py` and `figure_checks.py` (faulty antenna and height correction).
 
 ## Results of `apep/paper` (in `apep/paper/results/`, not in git)
 
@@ -141,7 +144,8 @@ S2 (Kirtland skymaps) and S3 (drifts of 2024) wait for data.
 | `scaled_2023.csv` | foF2, foE, hmF2, hmE of every sounding, as scaled by the Digisondes |
 | `echoes_<station>.npz` | O-mode echoes of every sounding (hour, day, frequency, height, dB) |
 | `foe_<station>.csv` | new foE for every day and quarter of an hour, with its uncertainty |
-| `drift_2023.csv` | drifts of Kirtland and White Sands |
+| `drift_2023.csv`, `drift_2024.csv` | drifts of Kirtland and White Sands; 2024 read from the first pictures |
+| `skymap_<station>_2024.csv` | echoes of the skymaps, read from the first pictures |
 | `fti_2024.npz` | strength of the VIPIR echoes by band, minute and height |
 | `figure2.csv` | every value of Figure 2, eclipse and ordinary days |
 | `obscuration.npz`, `track_150km.csv` | obscuration and shadow axis at 150 km |
