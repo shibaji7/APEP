@@ -1,5 +1,6 @@
 """Colours and page style of the figures: those of the SCurve paper, so that both papers look alike."""
 
+import os
 from pathlib import Path
 
 import matplotlib.pyplot as plt
@@ -7,6 +8,8 @@ from matplotlib.colors import LinearSegmentedColormap
 from skymamba import plots, plots3d
 
 FIGURES = Path(__file__).resolve().parents[2] / "manuscript_figures" / "jgr_v2"
+PRINTED = {**{f"figure{k}": f"Figure{k:02d}" for k in range(1, 14)}, "figure2_2024": "FigureS01", "figure_wave_fit": "FigureS04", "figure_checks": "FigureS05"}
+"""Names in the manuscript and its supplement. These figures are also written as PDF if the variable APEP_PDF names a folder (``make pdf``)."""
 WIDTH_IN = 6.3
 """Width of the text on an A4 page with margins of 25 mm. Figures are drawn at this size and must go in at 100 %, so that 8 points stay 8."""
 SMALLEST = 7.0  # points; nothing in a figure is smaller
@@ -28,8 +31,9 @@ def save(fig, name: str) -> None:
     small = {(t.get_text(), t.get_fontsize()) for t in fig.findobj(plt.Text) if t.get_visible() and t.get_text().strip() and t.get_fontsize() < SMALLEST - 0.01}
     if small:
         print("smaller than", SMALLEST, "points:", sorted(small))
-    for end in ("png", "pdf"):
-        fig.savefig(FIGURES / f"{name}.{end}", dpi=600 if end == "png" else 400)  # the whole page of the figure: its size is the printed size
+    fig.savefig(FIGURES / f"{name}.png", dpi=600)  # the whole page of the figure: its size is the printed size
+    if (folder := os.environ.get("APEP_PDF")) and name in PRINTED:
+        fig.savefig(Path(folder, f"{PRINTED[name]}.pdf"), dpi=400)
     plt.close(fig)
     print(FIGURES / f"{name}.png", "%.2f x %.2f in" % tuple(fig.get_size_inches()))
 

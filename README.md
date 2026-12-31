@@ -33,7 +33,7 @@ Run everything from the top folder. All results and figures of `apep/paper` are 
 used, by
 
 ```bash
-python -m apep.paper.make all        # or only: raw, inputs, foe, waves, figures
+python -m apep.paper.make all        # or only: raw, inputs, foe, waves, figures; pdf also writes the figures of the manuscript as PDF into paper/figures_pdf
 ```
 
 `make.py` holds the folders of the data at its top. Other scripts are started by their path, such as

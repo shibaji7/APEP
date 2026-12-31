@@ -39,13 +39,9 @@ from apep.scalling.scaler import (
     IonogramAutoScaler,
     IonoscaleResult,
     ViterbiTracer,
-    _ES_H_LO, _ES_H_HI,
-    _E_H_LO,  _E_H_HI,
-    _F2_H_LO, _F2_H_HI,
     ScaleHmF2,
 )
-from apep.jgr.style import apply_jgr_style
-from apep.scalling.rfi_filter import NeighborPredictedFilter, ColumnDensityFilter, VerticalRfiFilter
+from apep.scalling.rfi_filter import VerticalRfiFilter
 
 
 # ---------------------------------------------------------------------------

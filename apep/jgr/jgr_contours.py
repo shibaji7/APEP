@@ -63,6 +63,8 @@ def _extract_peak(freqs, heights, mask):
 
 
 def compute_iri_series(times, lat, lon, alt_profile=(90, 450, 5), version=20):
+    import iricore
+
     heights = np.arange(alt_profile[0], alt_profile[1] + alt_profile[2], alt_profile[2], dtype=float)
     times = list(times)
     foF2, foE, hmF2, hEs = [], [], [], []

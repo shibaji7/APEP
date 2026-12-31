@@ -1,6 +1,5 @@
 import cartopy
 import pandas as pd
-import cartopy.crs as ccrs
 import matplotlib.pyplot as plt
 import matplotlib.ticker as mticker
 import datetime as dt
@@ -8,15 +7,13 @@ import datetime as dt
 import numpy as np
 from cartopy.mpl.geoaxes import GeoAxes
 from cartopy.mpl.gridliner import LATITUDE_FORMATTER, LONGITUDE_FORMATTER
-from descartes import PolygonPatch
 from matplotlib.projections import register_projection
-from shapely.geometry import LineString, MultiLineString, Polygon, mapping
 
 
 def setsize(size=6):
     import matplotlib as mpl
     import matplotlib.pyplot as plt
-    import scienceplots
+    import scienceplots  # noqa: F401, registers the plot styles
 
     plt.rcParams["font.family"] = "sans-serif"
     plt.rcParams["font.sans-serif"] = [
@@ -442,11 +439,6 @@ def create_map(
     )
     plt.savefig(
         "manuscript_figures/jgr/Figure01.png",
-        dpi=1000,
-        bbox_inches="tight",
-    )
-    plt.savefig(
-        "manuscript_figures/pdfs/Figure01.pdf",
         dpi=1000,
         bbox_inches="tight",
     )

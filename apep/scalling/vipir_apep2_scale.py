@@ -126,7 +126,6 @@ _PER_FILE_DIR = "figures/2024/vipir/per_file"
 
 def _save_record(r: dict) -> None:
     """Write one processed sounding to a per-file NetCDF + Parquet."""
-    import pandas as pd
 
     t = r["time"]
     tag = t.strftime("%Y%j_%H%M%S")
@@ -824,6 +823,6 @@ else:
     ds_out.to_netcdf(_NC_OUT)
     print(f"\nxarray Dataset saved → {_NC_OUT}")
     print(ds_out)
-    print(f"\nOutputs")
+    print("\nOutputs")
     print(f"  Profiles / scalars : {_NC_OUT}")
     print(f"  Raw echoes (ragged): {_PARQUET_OUT}")

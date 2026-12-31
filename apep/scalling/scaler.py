@@ -985,7 +985,6 @@ class ScaleHmF2:
 
         # ── Case 1: good E trace ──────────────────────────────────────────────
         if has_good_E:
-            from scipy.interpolate import interp1d
             idx_e  = np.argsort(f_E)
             f_E_s  = f_E[idx_e];  hp_E_s = hp_E[idx_e]
             m_e    = (f_E_s > 0) & (f_E_s < foE) & np.isfinite(hp_E_s)

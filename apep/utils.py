@@ -96,10 +96,6 @@ class Eclipse(object):
     def __init__(self):
         return
 
-    def calculate_w2naf_shadow(self, d, lat, lon, alt=300.0):
-        obsc = eclipse_calc.calculate_obscuration(d, lat, lon, alt)
-        return obsc
-
     def intersection(slef, r0, r1, d, n_s=100):
         A1 = np.zeros([n_s, n_s])
         A2 = np.zeros([n_s, n_s])

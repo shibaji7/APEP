@@ -1,12 +1,13 @@
 """Makes all results and figures of this folder again, with the days, hours and settings that were used.
 
-python -m apep.paper.make raw | inputs | foe | waves | figures | all
+python -m apep.paper.make raw | inputs | foe | waves | figures | pdf | all
 
 raw      raw ionograms of Austin, Boulder and Alpena from DIDBase, both years (1.2 GB, about 45 minutes; days already there are left alone)
 inputs   shadow axis, obscuration, scaled values and drifts of the Digisondes, VIPIR echoes, their strength and directions, TEC from the images of S. Mrak
 foe      echoes of the raw ionograms, foE of the five stations in 2023 and of three in 2024, and how far it depends on the settings
 waves    layers above Wallops, and the wave and slope that fit the directions of the echoes (needs a graphics card, about 2 minutes)
-figures  Figures 1 to 5 and 7 to 13, seven for the supplement, foE beside the echoes, and all figures on A4 pages
+figures  Figures 1 to 5 and 7 to 13, seven for the supplement and foE beside the echoes
+pdf      the same, and the figures of the manuscript and its supplement as PDF in paper/figures_pdf, and all of them on A4 pages
 
 Start it in the environment of ``env_figures.yml``. Two steps need pynasonde or pyarrow and run with the Python of the environment of
 ``env.yml``. The folders below can be changed with the environment variables of the same name.
@@ -111,13 +112,20 @@ def figures() -> None:
     together(("figure1",), ("figure2",), ("figure3",), ("figure7",), ("figure_tec",), *((f"figure{k}",) for k in (10, 11, 13)), ("figure_directions",), ("figure_heights",), ("figure_places",), ("figure_wave_fit",), ("figure2_2024",), ("figure_checks",), ("figure_foe_all",), ("figure_rays_3d",), *(("figure_foe", s) for s in STATIONS))
     run("figure12")  # uses twelve processes of its own
     run("figure_rays_map")
+
+
+def pdf() -> None:
+    folder = Path(MAIN, "paper", "figures_pdf")
+    folder.mkdir(parents=True, exist_ok=True)
+    os.environ["APEP_PDF"] = str(folder)
+    figures()
     proof(["figure1", "figure2", "figure3", "figure4", "figure5", "figure7", "figure8", "figure9", "figure10", "figure11", "figure12", "figure13"])
     proof(["figure2_2024", "figure_heights", "figure_places", "figure_directions", "figure_wave_fit", "figure_checks", "figure_foe_all"], "supplement_a4_proof")
 
 
 def proof(names: list[str], to: str = "figures_a4_proof") -> None:
     """The figures at their own size on A4 pages, without captions."""
-    pages = r"\newpage\vspace*{\fill}".join(rf"\includegraphics{{{n}.pdf}}\vspace*{{\fill}}" for n in names)
+    pages = r"\newpage\vspace*{\fill}".join(rf"\includegraphics{{{n}.png}}\vspace*{{\fill}}" for n in names)
     text = (r"\documentclass[a4paper]{article}\usepackage[a4paper,margin=25mm]{geometry}\usepackage{graphicx}\pagestyle{empty}\parindent0pt"
             rf"\begin{{document}}\vspace*{{\fill}}\centering {pages}\end{{document}}")  # fmt: skip
     with tempfile.TemporaryDirectory() as folder:
@@ -127,6 +135,6 @@ def proof(names: list[str], to: str = "figures_a4_proof") -> None:
 
 
 if __name__ == "__main__":
-    steps = {"raw": raw, "inputs": inputs, "foe": foe, "waves": waves, "figures": figures}
-    for name in steps if sys.argv[1] == "all" else sys.argv[1:]:
+    steps = {"raw": raw, "inputs": inputs, "foe": foe, "waves": waves, "figures": figures, "pdf": pdf}
+    for name in ("raw", "inputs", "foe", "waves", "figures") if sys.argv[1] == "all" else sys.argv[1:]:
         steps[name]()

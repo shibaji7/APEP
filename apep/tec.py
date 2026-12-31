@@ -1,12 +1,10 @@
 from xarray import open_dataset
 import datetime as dt
 import sys
-import scipy.io as io
 import h5py as hf
 
 
 from pathlib import Path
-import sys
 
 sys.path.extend(
     [
@@ -20,7 +18,7 @@ import utils
 import matplotlib as mpl
 
 size = 30
-import scienceplots
+import scienceplots  # noqa: F401, registers the plot styles
 plt.style.use(["science", "ieee"])
 plt.rcParams["font.family"] = "sans-serif"
 plt.rcParams["font.sans-serif"] = [

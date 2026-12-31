@@ -14,9 +14,7 @@ sys.path.extend([
 import datetime as dt
 from typing import List, Optional
 
-import matplotlib as mpl
-import matplotlib.pyplot as plt
-import scienceplots
+import scienceplots  # noqa: F401, registers the plot styles
 
 from apep.jgr.style import apply_jgr_style
 

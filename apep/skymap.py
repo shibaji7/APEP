@@ -2,12 +2,11 @@
 from pynasonde.digisonde.digi_plots import SkySummaryPlots
 from pynasonde.digisonde.parsers.sky import SkyExtractor
 
-from utils import get_eclipse_contours_pyEclipse, get_fov_pyEclipse
+from utils import create_eclipse_path_local, get_eclipse_contours_pyEclipse, get_fov_pyEclipse
 import numpy as np
 from pysolar import solar
 from datetime import timezone
 
-import numpy as np
 
 from geopy.distance import distance as geo_distance
 from geopy.point import Point

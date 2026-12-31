@@ -52,7 +52,7 @@ def read_mmm(file) -> dict:
 
 
 def main(folder: str, station: str, first: float, last: float, days: list[str]) -> None:
-    hours, day_of, maps, codes, own = [], [], [], [], []
+    hours, day_of, maps, codes, own, grid = [], [], [], [], [], None
     for day in days:
         for file in sorted([*Path(folder, day).glob("*.RSF"), *Path(folder, day).glob("*.MMM")]):
             c = file.stem.split("_")[1]

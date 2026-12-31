@@ -368,7 +368,7 @@ class VerticalRfiFilter:
         out_path: str | Path | None = None,
         time_label: str = "",
         freq_col: str = "frequency_reading",
-    ) -> "plt.Figure":
+    ) -> "matplotlib.figure.Figure":  # noqa: F821
         """Bar chart of O-mode echo count vs frequency with threshold line.
 
         Call after ``clean()`` to visualise which bins were flagged.

@@ -7,7 +7,7 @@ Reference: https://www.agu.org/publications/authors/journals/text-graphics-requi
 
 import matplotlib as mpl
 import matplotlib.pyplot as plt
-import scienceplots
+import scienceplots  # noqa: F401, registers the plot styles
 
 JGR_FIG_SIZES = {
     "single": (3.35, 2.5),      # 8.5 cm single column
@@ -147,14 +147,12 @@ def setup_jgr_figure(
 
 
 def save_jgr_figure(fig, filename: str, dpi: int = 300):
-    """Save figure in both PNG and PDF formats for publication."""
-    import os
+    """Save figure as PNG."""
     from pathlib import Path
     
     path = Path(filename)
     fig.savefig(path.with_suffix(".png"), dpi=dpi, bbox_inches="tight")
-    fig.savefig(path.with_suffix(".pdf"), dpi=300, bbox_inches="tight")
-    print(f"Saved: {path.with_suffix('.png')} and {path.with_suffix('.pdf')}")
+    print(f"Saved: {path.with_suffix('.png')}")
 
 
 def jgr_color(palette: str = "default") -> dict:
