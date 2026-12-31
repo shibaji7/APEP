@@ -1,20 +1,21 @@
-"""Write jgr_idealized_tid_raytrace_config_meridional.json from the original config.
+"""Write jgr_idealized_tid_raytrace_config_meridional.toml from the original config.
 
 Wave vectors are rotated to ~north-south (unit vectors, config lambda = effective
 lambda of the original run), amplitudes are set from per-layer slopes (dz/dy), the
 duct/depletion are widened/weakened and elongated along y, and a sounder-like
-"dense_sweep" block is added.  Edit SLOPES / BLOBS below (or pass --slopes JSON)
+"dense_sweep" block is added.  Edit SLOPES / BLOBS below (or pass --slopes as TOML)
 and re-run to retune; nothing else is touched.
 """
 import argparse
-import json
+import tomllib
 from pathlib import Path
 
 import numpy as np
+import settings  # beside this script
 
 HERE = Path(__file__).resolve().parent
-BASE = HERE / "jgr_idealized_tid_raytrace_config.json"
-OUT = HERE / "jgr_idealized_tid_raytrace_config_meridional.json"
+BASE = HERE / "jgr_idealized_tid_raytrace_config.toml"
+OUT = HERE / "jgr_idealized_tid_raytrace_config_meridional.toml"
 
 # layer height slope dz/dy of each wave component (amp = slope * lambda / 2 pi)
 SLOPES = {"e": 0.25, "f1": 0.08, "f2a": 0.08, "f2b": 0.08}
@@ -40,7 +41,7 @@ def unit(theta):
 
 def build(slopes, fp_amp_mhz=0.35):
     amp = lambda key: round(slopes[key] * LAMBDAS[key] / (2 * np.pi), 2)
-    c = json.loads(BASE.read_text())
+    c = settings.load(BASE)
     ion = c["ionosphere"]
     ion["e"].update(tid_amp_km=amp("e"), tid_wavelength_km=LAMBDAS["e"])
     ion["e"]["kx"], ion["e"]["ky"] = unit(DIRECTIONS["e"])
@@ -68,9 +69,9 @@ def build(slopes, fp_amp_mhz=0.35):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--slopes", default=None, help='JSON, e.g. \'{"e": 0.15}\' (merged into SLOPES)')
+    ap.add_argument("--slopes", default=None, help='TOML, e.g. \'{e = 0.15}\' (merged into SLOPES)')
     ap.add_argument("--fp-amp", type=float, default=0.35)
     a = ap.parse_args()
-    sl = {**SLOPES, **(json.loads(a.slopes) if a.slopes else {})}
-    OUT.write_text(json.dumps(build(sl, a.fp_amp), indent=2) + "\n")
+    sl = {**SLOPES, **(tomllib.loads(f"x = {a.slopes}")["x"] if a.slopes else {})}
+    settings.save(build(sl, a.fp_amp), OUT)
     print("wrote", OUT.name, "slopes", sl, "fp_amp", a.fp_amp)

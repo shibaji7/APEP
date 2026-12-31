@@ -3,7 +3,7 @@ Meridional-TID variant of the idealized NVIS ray-trace figures.
 
 Same model and plotting code as jgr_idealized_tid_raytrace.py and
 FigureRT_Idealized_TID_EF_reflection_locations.py, but driven by
-jgr_idealized_tid_raytrace_config_meridional.json (TID wave vectors rotated to
+jgr_idealized_tid_raytrace_config_meridional.toml (TID wave vectors rotated to
 ~north-south, narrower duct/depletion, optional E-layer corrugation, smaller
 amplitudes) so that reflection points are confined in XL and extended in YL,
 as in the WI937 VIPIR echo-location distributions.
@@ -43,7 +43,7 @@ sys.path.extend([
 import apep.jgr.FigureRT_Idealized_TID_EF_reflection_locations as ef
 import apep.jgr.jgr_idealized_tid_raytrace as rt
 
-CONFIG_PATH = rt.SCRIPT_DIR / "jgr_idealized_tid_raytrace_config_meridional.json"
+CONFIG_PATH = rt.SCRIPT_DIR / "jgr_idealized_tid_raytrace_config_meridional.toml"
 RUN_DIR = rt.OUTPUT_DIR / "idealized_tid_raytrace_runs_meridional"
 EF_RUN_DIR = rt.OUTPUT_DIR / "idealized_tid_ef_reflection_dense_runs_meridional"
 
@@ -51,10 +51,10 @@ EF_RUN_DIR = rt.OUTPUT_DIR / "idealized_tid_ef_reflection_dense_runs_meridional"
 def redirect_outputs(config):
     """Point both modules' output locations at the *_meridional paths."""
     rt.RUN_DIR = RUN_DIR
-    rt.RUN_CONFIG_COPY = RUN_DIR / "jgr_idealized_tid_raytrace_config_used.json"
+    rt.RUN_CONFIG_COPY = RUN_DIR / "jgr_idealized_tid_raytrace_config_used.toml"
     ef.RUN_DIR = EF_RUN_DIR
     ef.SUMMARY_PATH = EF_RUN_DIR / "FigureRT_Idealized_TID_EF_reflection_locations_dense.csv"
-    ef.CONFIG_COPY_PATH = EF_RUN_DIR / "FigureRT_Idealized_TID_EF_reflection_locations_config.json"
+    ef.CONFIG_COPY_PATH = EF_RUN_DIR / "FigureRT_Idealized_TID_EF_reflection_locations_config.toml"
     ef.FIGURE_PATH = rt.OUTPUT_DIR / config["plots"]["ef_reflection_path"]
 
 

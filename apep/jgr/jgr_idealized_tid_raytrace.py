@@ -3,7 +3,7 @@ Idealized 3-D NVIS raytrace through TID-structured ionosphere.
 
 The workflow is parameter driven:
 
-1. A JSON file stores the run/model/plot parameters.
+1. A TOML file stores the run/model/plot parameters.
 2. Raytraces are saved per frequency.
 3. Figures are generated from the saved raytrace files.
 
@@ -21,7 +21,6 @@ Only regenerate figures from saved runs:
 
 import argparse
 import datetime as dt
-import json
 import sys
 from pathlib import Path
 
@@ -42,6 +41,7 @@ if str(TRACE_ROOT) not in sys.path:
 
 from hfpytrace.model.rt3d import RT3D, RT3DProfile
 
+from apep.jgr import settings
 from apep.jgr.style import apply_jgr_style
 
 
@@ -51,8 +51,8 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 SCRIPT_DIR = Path(__file__).resolve().parent
 OUTPUT_DIR = PROJECT_ROOT / "manuscript_figures" / "jgr"
 RUN_DIR = OUTPUT_DIR / "idealized_tid_raytrace_runs"
-CONFIG_PATH = SCRIPT_DIR / "jgr_idealized_tid_raytrace_config.json"
-RUN_CONFIG_COPY = RUN_DIR / "jgr_idealized_tid_raytrace_config_used.json"
+CONFIG_PATH = SCRIPT_DIR / "jgr_idealized_tid_raytrace_config.toml"
+RUN_CONFIG_COPY = RUN_DIR / "jgr_idealized_tid_raytrace_config_used.toml"
 
 
 DEFAULT_CONFIG = {
@@ -224,18 +224,18 @@ def merge_defaults(default, user):
 
 def load_or_create_config(path=CONFIG_PATH):
     if not path.exists():
-        path.write_text(json.dumps(DEFAULT_CONFIG, indent=2) + "\n")
+        settings.save(DEFAULT_CONFIG, path)
         return DEFAULT_CONFIG.copy()
-    with path.open("r") as fh:
-        user_config = json.load(fh)
+    user_config = settings.load(path)
     config = merge_defaults(DEFAULT_CONFIG, user_config)
-    path.write_text(json.dumps(config, indent=2) + "\n")
+    if config != user_config:  # only then, so that comments in the file stay
+        settings.save(config, path)
     return config
 
 
 def save_config_copy(config):
     RUN_DIR.mkdir(parents=True, exist_ok=True)
-    RUN_CONFIG_COPY.write_text(json.dumps(config, indent=2) + "\n")
+    settings.save(config, RUN_CONFIG_COPY)
 
 
 def float_tag(value):
@@ -641,7 +641,7 @@ def parse_args():
         choices=["all", "run", "plot", "config"],
         help="config writes/prints the config path; run traces; plot reads saved traces; all does both.",
     )
-    parser.add_argument("--config", default=str(CONFIG_PATH), help="Path to JSON config.")
+    parser.add_argument("--config", default=str(CONFIG_PATH), help="Path to TOML config.")
     return parser.parse_args()
 
 

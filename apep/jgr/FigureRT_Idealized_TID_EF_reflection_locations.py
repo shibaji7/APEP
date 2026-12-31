@@ -12,7 +12,6 @@ Points are color coded by local plasma frequency at the reflection point.
 """
 
 import argparse
-import json
 import sys
 from pathlib import Path
 
@@ -26,6 +25,7 @@ sys.path.extend([
     str(Path(__file__).resolve().parents[2]),
 ])
 
+from apep.jgr import settings
 from apep.jgr.jgr_idealized_tid_raytrace import (
     CONFIG_PATH,
     OUTPUT_DIR,
@@ -39,7 +39,7 @@ from apep.jgr.style import apply_jgr_style
 
 RUN_DIR = OUTPUT_DIR / "idealized_tid_ef_reflection_dense_runs"
 SUMMARY_PATH = RUN_DIR / "FigureRT_Idealized_TID_EF_reflection_locations_dense.csv"
-CONFIG_COPY_PATH = RUN_DIR / "FigureRT_Idealized_TID_EF_reflection_locations_config.json"
+CONFIG_COPY_PATH = RUN_DIR / "FigureRT_Idealized_TID_EF_reflection_locations_config.toml"
 FIGURE_PATH = OUTPUT_DIR / "FigureRT_Idealized_TID_EF_reflection_locations.png"
 
 DENSE_SWEEP = {
@@ -100,9 +100,7 @@ def nearest_plasma_values(rt, x_km, y_km, z_km):
 
 def run_dense_sweep(config):
     RUN_DIR.mkdir(parents=True, exist_ok=True)
-    CONFIG_COPY_PATH.write_text(
-        json.dumps({"base_config": config, "dense_sweep": DENSE_SWEEP}, indent=2) + "\n"
-    )
+    settings.save({"base_config": config, "dense_sweep": DENSE_SWEEP}, CONFIG_COPY_PATH)
 
     rt = build_idealized_rt(config)
     rt_cfg = config["raytrace"]

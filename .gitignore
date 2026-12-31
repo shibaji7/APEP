@@ -4,7 +4,7 @@
 !*/
 
 !*.py
-!*config*.json
+!*config*.toml
 
 !/.gitignore
 !/env*.yml

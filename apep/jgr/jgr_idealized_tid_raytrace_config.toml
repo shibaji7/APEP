@@ -1,0 +1,117 @@
+[station]
+lat = 37.94
+lon = -75.58
+event_time_utc = "2024-04-08T19:20:00"
+
+[grid]
+x_min_km = -220.0
+x_max_km = 220.0
+x_count = 177
+y_min_km = -220.0
+y_max_km = 220.0
+y_count = 177
+z_min_km = 0.0
+z_max_km = 600.0
+z_count = 181
+
+[ionosphere]
+floor_fp_mhz = 1.05
+min_fp_mhz = 0.75
+
+[ionosphere.e]
+fp_mhz = 2.6
+height_km = 108.0
+width_km = 18.0
+
+[ionosphere.f1]
+fp_mhz = 2.45
+height_km = 205.0
+width_km = 34.0
+tid_amp_km = 18.0
+tid_wavelength_km = 120.0
+kx = 0.7
+ky = -0.35
+
+[ionosphere.f2]
+base_fp_mhz = 5.35
+fp_tid_amp_mhz = 0.35
+height_km = 310.0
+width_km = 62.0
+tid1_amp_km = 42.0
+tid1_wavelength_km = 190.0
+tid1_kx = 0.7
+tid1_ky = 0.28
+tid2_amp_km = 18.0
+tid2_wavelength_km = 115.0
+tid2_kx = -0.25
+tid2_ky = 0.92
+fp_tid_wavelength_km = 240.0
+fp_tid_kx = 0.35
+fp_tid_ky = -0.8
+
+[ionosphere.duct]
+amp = 0.18
+x0_km = 22.0
+y0_km = -14.0
+z0_km = 250.0
+x_width_km = 34.0
+y_width_km = 42.0
+z_width_km = 75.0
+
+[ionosphere.depletion]
+amp = 0.13
+x0_km = -36.0
+y0_km = 18.0
+z0_km = 305.0
+x_width_km = 40.0
+y_width_km = 36.0
+z_width_km = 85.0
+
+[raytrace]
+frequencies_mhz = [2.3, 3.6, 4.2, 5.15, 6.15, 7.15, 8.15, 9.15, 10.15, 11.15, 12.15, 13.15, 14.15, 15.15]
+sideview_frequency_mhz = 5.15
+home_limit_km = 10.0
+s_max_km = 900.0
+max_step_km = 2.5
+azimuth_centers_deg = [0.0, 90.0, 180.0, 270.0]
+azimuth_width_deg = 10.0
+azimuth_step_deg = 5.0
+elevation_ranges_deg = [
+  { start = 75.0, stop = 87.0, step = 2.0 },
+  { start = 88.0, stop = 89.5, step = 0.5 },
+]
+
+[raytrace.sweep_sampling]
+azimuth_width_deg = 10.0
+azimuth_step_deg = 10.0
+elevation_ranges_deg = [
+  { start = 75.0, stop = 87.0, step = 4.0 },
+  { start = 88.0, stop = 89.0, step = 1.0 },
+]
+
+[raytrace.focused_homing]
+enabled = true
+azimuth_start_deg = 274.0
+azimuth_stop_deg = 284.0
+azimuth_step_deg = 1.0
+elevation_start_deg = 88.1
+elevation_stop_deg = 88.9
+elevation_step_deg = 0.1
+
+[classification]
+e_region_min_km = 80.0
+e_region_max_km = 200.0
+f_region_min_km = 200.0
+f_region_max_km = 600.0
+remove_downward_incomplete_from_plots = true
+
+[plots]
+sideview_path = "FigureRT_Idealized_TID_sideview.png"
+locations_path = "FigureRT_Idealized_TID_locations.png"
+ef_reflection_path = "FigureRT_Idealized_TID_EF_reflection_locations.png"
+xlim_km = [-150.0, 150.0]
+ylim_km = [-150.0, 150.0]
+height_ylim_km = [-80.0, 600.0]
+fp_vmin_mhz = 1.0
+fp_vmax_mhz = 5.0
+cmap = "PuOr"
