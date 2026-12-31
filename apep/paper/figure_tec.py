@@ -82,9 +82,12 @@ def map_of(ax, z: dict, year: int, letter: str) -> None:
     use = np.column_stack([use[:, 0], np.polyval(np.polyfit(use[:, 0] + 90, use[:, 1], 4), use[:, 0] + 90)])[::12]
     ax.plot(*to(use[:, 0], use[:, 1]), color="white", lw=2.6, zorder=4.1)
     ax.plot(*to(use[:, 0], use[:, 1]), color="#c2347f", lw=1.5, zorder=4.2)
-    (x0, _), (x1, _) = to(-129, 28), to({2023: -57, 2024: -46}[year], 28)
+    (x0, _), (x1, _) = (to(k, 28) for k in {2023: (-129, -57), 2024: (-132, -49)}[year])
     (_, y0), (_, y1) = to(-85, 5), to(-85, 59.5)
-    ax.set(xlim=(x0, x1), ylim=(y0, y1), xticks=[], yticks=[], aspect="equal")
+    ax.set_xlim(x0, x1, auto=True)
+    ax.set_ylim(y0, y1, auto=True)
+    ax.set(xticks=[], yticks=[])
+    ax.set_aspect("equal", adjustable="datalim")  # as large as the other panels: the map shows more, not less
     ax.grid(False)
     for s in ax.spines.values():
         s.set_visible(True)
@@ -97,13 +100,15 @@ def main() -> None:
     z = dict(np.load(FILE))
     with f.page():
         for year, one, two in ((2023, "figure4", "figure5"), (2024, "figure8", "figure9")):
-            fig, axes = plt.subplots(2, 2, figsize=(f.WIDTH_IN, 5.0), layout="constrained")
+            fig, axes = plt.subplots(2, 2, figsize=(f.WIDTH_IN, 4.3), layout="constrained")
             fig.get_layout_engine().set(w_pad=0.04, h_pad=0.05)
             map_of(axes[0, 0], z, year, "a")
             for ax, kind, letter in zip(axes.flat[1:], ("change", "relative", "spread"), "bcd"):
                 keogram(ax, z, year, kind, letter)
             f.save(fig, one)
-            fig, axes = plt.subplots(1, 2, figsize=(f.WIDTH_IN, 2.8), layout="constrained")
+            size = [ax.get_position().bounds[2:] for ax in axes.flat]
+            assert np.ptp(size, axis=0).max() < 0.002, "the panels differ in size"
+            fig, axes = plt.subplots(1, 2, figsize=(f.WIDTH_IN, 2.15), layout="constrained")
             for ax, kind, letter in zip(axes, ("short", "mask"), "ab"):
                 keogram(ax, z, year, kind, letter)
             f.save(fig, two)
