@@ -142,7 +142,7 @@ def maps() -> None:
     for ax, letter, year in zip(axes, "ab", YEARS):
         shade = map_of(ax, year)
         ax.set_title(f"{letter}  {YEARS[year][0]}")
-    fig.colorbar(shade, ax=axes, orientation="horizontal", label="Largest part of the Sun covered, 19.3 nm (%)", shrink=0.62, pad=0.02, aspect=34).ax.tick_params(length=2)
+    fig.colorbar(shade, ax=axes, orientation="horizontal", label=r"Peak obscuration $\mathcal{O}^{\,p}_{193}$", format=lambda v, _: f"{v / 100:.1f}", shrink=0.62, pad=0.02, aspect=34).ax.tick_params(length=2)
     f.save(fig, "figure1")
 
 
@@ -156,8 +156,8 @@ def shadows() -> None:
         series(e[i], year)
         c[i].set_title(f"{'ab'[i]}  {YEARS[year][0].split(',')[0]}, {clock(YEARS[year][1])} UT", fontsize=10)
         e[i].set_title(f"{'cd'[i]}  Above each sounder at 150 km", fontsize=10)
-    e[0].set_ylabel("Sun covered, 19.3 nm (%)")
-    scenes.colorbar(shadow, ax=c, label="Sun covered now, 19.3 nm (%)", shrink=0.75, pad=0.01, aspect=24, ticks=(20, 40, 60, 80))
+    e[0].set_ylabel(r"Obscuration $\mathcal{O}_{193}$ (%)")
+    scenes.colorbar(shadow, ax=c, label=r"Obscuration $\mathcal{O}_{193}$ now (%)", shrink=0.75, pad=0.01, aspect=24, ticks=(20, 40, 60, 80))
     f.save(fig, "shadow_3d")
 
 

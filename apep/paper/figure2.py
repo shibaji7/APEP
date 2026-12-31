@@ -67,6 +67,7 @@ def draw(ax, d: pd.DataFrame, color: str, limits: tuple[float, float]) -> None:
 
 def main() -> None:
     table = pd.read_csv(FILE, parse_dates=["time"])
+    drawn = []
     with f.page():
         fig, axes = plt.subplots(5, 3, figsize=(f.WIDTH_IN, 7.6), sharex=True, sharey="col", layout="constrained")
         fig.get_layout_engine().set(h_pad=0.02, w_pad=0.03, hspace=0.02, wspace=0.03, rect=(0, 0, 1, 0.965))
@@ -83,6 +84,7 @@ def main() -> None:
                 ax.vlines(when[np.nanargmax(covered)], *limits, color=f.SOFT, lw=0.9, zorder=1)
                 for value in values:
                     v = e_layer(name) if value == "foE" else quarters(d, value)
+                    drawn.append(v.assign(station=name, parameter=value)[["station", "parameter", "day", "hour", "value", "off", "sure"]])
                     draw(ax, v, f.BLUE if value.endswith("F2") else f.ORANGE, limits)
                     one = v[v.day == DAY.day]
                     print(name, value, v.day.nunique() - 1, "other days; uncertain", (~one.sure).sum(), "of", len(one), "usual bar", round(one.off.median(), 2))
@@ -96,9 +98,10 @@ def main() -> None:
         marks = [Line2D([], [], color=f.BLUE, **dot), Line2D([], [], color=f.ORANGE, **dot),
                  (Line2D([], [], color=f.BLUE, mfc="white", **dot), Line2D([], [], color=f.ORANGE, mfc="white", **dot)),
                  (Patch(color="#8f8f98", alpha=0.35, lw=0), Line2D([], [], color=f.INK, lw=1.0)), Patch(color="#c3c3cc")]  # fmt: skip
-        names = ["F2 layer", "E layer", "uncertain", "other days: median, middle 68 %", "Sun covered"]
+        names = ["F2 layer", "E layer", "uncertain", "other days: median, middle 68 %", r"obscuration $\mathcal{O}_{193}$"]
         fig.legend(marks, names, loc="upper center", ncol=5, bbox_to_anchor=(0.5, 1.0), handlelength=1.3, columnspacing=1.3, handletextpad=0.5, handler_map={marks[2]: HandlerTuple(None, pad=0.4)})  # fmt: skip
         f.save(fig, "figure2")
+    pd.concat(drawn).to_csv(RESULTS / "figure2.csv", index=False, float_format="%.3f")
 
 
 if __name__ == "__main__":

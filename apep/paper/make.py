@@ -1,0 +1,113 @@
+"""Makes all results and figures of this folder again, with the days, hours and settings that were used.
+
+python -m apep.paper.make raw | inputs | foe | waves | figures | all
+
+raw      raw ionograms of Austin, Boulder and Alpena from DIDBase (0.5 GB, about 20 minutes; days already there are left alone)
+inputs   shadow axis, obscuration, scaled values of the Digisondes, VIPIR echoes
+foe      echoes of the raw ionograms, foE of the five stations, and how far it depends on the settings
+waves    layers above Wallops and all echoes from the travelling wave
+figures  Figures 1 and 2, the three-dimensional figure, foE beside the echoes, and all figures on A4 pages
+
+Start it in the environment of ``env_figures.yml``. Two steps need pynasonde or pyarrow and run with the Python of the environment of
+``env.yml``. The folders below can be changed with the environment variables of the same name.
+"""
+
+import os
+import subprocess
+import sys
+import tempfile
+import time
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+from .rsf import RESULTS
+from .style import FIGURES
+
+HERE = Path("/home/chakras4/Research/ERAUCodeBase")
+MAIN = os.environ.get("APEP_MAIN", str(HERE / "apep_eclipse"))  # holds data/ and figures/
+DATASETS = os.environ.get("APEP_DATASETS", str(HERE / "Datasets" / "Data"))
+RAW = os.environ.get("APEP_RAW", str(RESULTS / "raw"))  # where the ionograms from DIDBase are
+PYTHON = os.environ.get("APEP_PYTHON", "/home/chakras4/anaconda3/envs/apep/bin/python")  # environment of env.yml
+
+
+def october(*days: int) -> list[str]:
+    return [f"2023-10-{d:02d}" for d in days]
+
+
+# folder with one folder per day, first and last hour (UT), days
+STATIONS = {
+    "AU930": (Path(RAW, "AU930"), 14, 21.02, october(*range(7, 20))),
+    "BC840": (Path(RAW, "BC840"), 14, 21.02, october(*range(7, 20))),
+    "AL945": (Path(RAW, "AL945"), 14, 21.02, october(9, *range(11, 17), 18, 19)),
+    "KR835": (Path(DATASETS, "KAFB_Extracted"), 13.4, 22, october(*range(7, 22))),
+    "WS833": (Path(DATASETS, "WSMR_Extracted"), 13.4, 22, october(*range(7, 22))),
+}
+
+
+def run(step: str, *args, python: str = sys.executable) -> None:
+    begun = time.time()
+    done = subprocess.run([python, "-m", f"apep.paper.{step}", *map(str, args)], capture_output=True, text=True, env={**os.environ, "OMP_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1"})
+    if done.returncode:
+        raise SystemExit(f"{step} {args[:2]} failed:\n{done.stderr[-2000:]}")
+    said = [line for line in done.stdout.splitlines() if step in ("rsf", "foe_test")]
+    print(f"{step} {args[0] if args and step != 'rsf' else ''} {time.time() - begun:.0f} s", *said, sep="\n  " if said else " ", flush=True)
+
+
+def together(*jobs) -> None:
+    with ThreadPoolExecutor(5) as pool:
+        for job in [pool.submit(run, *j) for j in jobs]:
+            job.result()
+
+
+def raw() -> None:
+    """The eclipse day is already in the data folder; the other days are loaded with the login of didbase_eclipse_pipeline.py."""
+    jobs = []
+    for s, kind in (("AU930", "MMM"), ("BC840", "MMM"), ("AL945", "RSF")):
+        folder, _, _, days = STATIONS[s]
+        folder.mkdir(parents=True, exist_ok=True)
+        if not (folder / "2023-10-14").exists():
+            (folder / "2023-10-14").symlink_to(Path(DATASETS, "didbase_raw", s, "2023-10-14"))
+        jobs.append((s, kind, [d for d in days if d != "2023-10-14"]))
+    with ThreadPoolExecutor(3) as pool:
+        for job in [pool.submit(run, "ionograms", Path(DATASETS).parent, RAW, s, kind, 14, 21, *days, python=PYTHON) for s, kind, days in jobs]:
+            job.result()
+
+
+def inputs() -> None:
+    with ThreadPoolExecutor(4) as pool:
+        for job in [pool.submit(run, "track", f"{MAIN}/data"), pool.submit(run, "obscuration", f"{MAIN}/data"),
+                    pool.submit(run, "scaled", MAIN, DATASETS, python=PYTHON), pool.submit(run, "vipir", f"{MAIN}/figures/2024/vipir/per_file", python=PYTHON)]:  # fmt: skip
+            job.result()
+
+
+def foe() -> None:
+    together(*(("rsf", folder, s, first, last, *days) for s, (folder, first, last, days) in STATIONS.items()))
+    together(*(("foe", s) for s in STATIONS))
+    together(*(("foe_test", s) for s in STATIONS))
+
+
+def waves() -> None:
+    run("tid_echoes", "fit")
+    run("tid_echoes", "run", 10)
+
+
+def figures() -> None:
+    together(("figure1",), ("figure2",), ("figure_tid_3d", 90), *(("figure_foe", s) for s in STATIONS))
+    proof(["figure1", "figure2", "figure_tid_3d"])
+
+
+def proof(names: list[str]) -> None:
+    """The figures at their own size on A4 pages, without captions."""
+    pages = r"\newpage\vspace*{\fill}".join(rf"\includegraphics{{{n}.pdf}}\vspace*{{\fill}}" for n in names)
+    text = (r"\documentclass[a4paper]{article}\usepackage[a4paper,margin=25mm]{geometry}\usepackage{graphicx}\pagestyle{empty}\parindent0pt"
+            rf"\begin{{document}}\vspace*{{\fill}}\centering {pages}\end{{document}}")  # fmt: skip
+    with tempfile.TemporaryDirectory() as folder:
+        Path(folder, "a4.tex").write_text(text)
+        subprocess.run(["pdflatex", "-interaction=nonstopmode", "a4.tex"], cwd=folder, env={**os.environ, "TEXINPUTS": f"{FIGURES}:"}, check=True, capture_output=True)
+        (FIGURES / "figures_a4_proof.pdf").write_bytes(Path(folder, "a4.pdf").read_bytes())
+
+
+if __name__ == "__main__":
+    steps = {"raw": raw, "inputs": inputs, "foe": foe, "waves": waves, "figures": figures}
+    for name in steps if sys.argv[1] == "all" else sys.argv[1:]:
+        steps[name]()

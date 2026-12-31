@@ -7,7 +7,7 @@
 !*config*.json
 
 !/.gitignore
-!/env.yml
+!/env*.yml
 !/README.md
 !/RELEASE_NOTES.md
 !/LICENSE
