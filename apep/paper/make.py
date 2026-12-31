@@ -3,10 +3,10 @@
 python -m apep.paper.make raw | inputs | foe | waves | figures | all
 
 raw      raw ionograms of Austin, Boulder and Alpena from DIDBase (0.5 GB, about 20 minutes; days already there are left alone)
-inputs   shadow axis, obscuration, scaled values of the Digisondes, VIPIR echoes
+inputs   shadow axis, obscuration, scaled values and drifts of the Digisondes, VIPIR echoes
 foe      echoes of the raw ionograms, foE of the five stations, and how far it depends on the settings
 waves    layers above Wallops and all echoes from the travelling wave
-figures  Figures 1 and 2, the three-dimensional figure, foE beside the echoes, and all figures on A4 pages
+figures  Figures 1 to 3, the three-dimensional figure, foE beside the echoes, and all figures on A4 pages
 
 Start it in the environment of ``env_figures.yml``. Two steps need pynasonde or pyarrow and run with the Python of the environment of
 ``env.yml``. The folders below can be changed with the environment variables of the same name.
@@ -49,7 +49,7 @@ def run(step: str, *args, python: str = sys.executable) -> None:
     done = subprocess.run([python, "-m", f"apep.paper.{step}", *map(str, args)], capture_output=True, text=True, env={**os.environ, "OMP_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1"})
     if done.returncode:
         raise SystemExit(f"{step} {args[:2]} failed:\n{done.stderr[-2000:]}")
-    said = [line for line in done.stdout.splitlines() if step in ("rsf", "foe_test")]
+    said = [line for line in done.stdout.splitlines() if step in ("rsf", "foe_test", "figure3") and not line.startswith("/")]
     print(f"{step} {args[0] if args and step != 'rsf' else ''} {time.time() - begun:.0f} s", *said, sep="\n  " if said else " ", flush=True)
 
 
@@ -74,8 +74,8 @@ def raw() -> None:
 
 
 def inputs() -> None:
-    with ThreadPoolExecutor(4) as pool:
-        for job in [pool.submit(run, "track", f"{MAIN}/data"), pool.submit(run, "obscuration", f"{MAIN}/data"),
+    with ThreadPoolExecutor(5) as pool:
+        for job in [pool.submit(run, "drift", DATASETS), pool.submit(run, "track", f"{MAIN}/data"), pool.submit(run, "obscuration", f"{MAIN}/data"),
                     pool.submit(run, "scaled", MAIN, DATASETS, python=PYTHON), pool.submit(run, "vipir", f"{MAIN}/figures/2024/vipir/per_file", python=PYTHON)]:  # fmt: skip
             job.result()
 
@@ -92,8 +92,8 @@ def waves() -> None:
 
 
 def figures() -> None:
-    together(("figure1",), ("figure2",), ("figure_tid_3d", 90), *(("figure_foe", s) for s in STATIONS))
-    proof(["figure1", "figure2", "figure_tid_3d"])
+    together(("figure1",), ("figure2",), ("figure3",), ("figure_tid_3d", 90), *(("figure_foe", s) for s in STATIONS))
+    proof(["figure1", "figure2", "figure3", "figure_tid_3d"])
 
 
 def proof(names: list[str]) -> None:

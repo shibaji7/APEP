@@ -73,6 +73,16 @@ To compare after a new run, `foe_test` gave on 30 December 2026 (within half an 
 | KR835 | 2.96 | 3.47 | 0.51 | 0.45 to 0.52 |
 | WS833 | 2.95 | 3.58 | 0.63 | 0.57 to 0.70 |
 
+## Figure 3: drift of the plasma on 14 October 2023
+
+`drift.py` reads the drifts from the DVL files of Kirtland and White Sands, 7 to 21 October, one every 12 minutes: toward magnetic
+north, magnetic east and up. `figure3.py` draws them with the error of the file. A point is uncertain if that error is more than
+25 m/s (2.5 m/s for the upward drift), or if the sounder took echoes from more than 200 km of height at once.
+
+The drift of the eclipse day minus the median of the other days is compared with dO/dt between first and last contact. For the upward
+drift the correlation is +0.73 at Kirtland and +0.88 at White Sands; no other day has more than 0.50. It is upward while the
+obscuration grows and downward while it shrinks.
+
 ## Results of `apep/paper` (in `apep/paper/results/`, not in git)
 
 | File | What it holds |
@@ -80,6 +90,7 @@ To compare after a new run, `foe_test` gave on 30 December 2026 (within half an 
 | `scaled_2023.csv` | foF2, foE, hmF2, hmE of every sounding, as scaled by the Digisondes |
 | `echoes_<station>.npz` | O-mode echoes of every sounding (hour, day, frequency, height, dB) |
 | `foe_<station>.csv` | new foE for every day and quarter of an hour, with its uncertainty |
+| `drift_2023.csv` | drifts of Kirtland and White Sands |
 | `figure2.csv` | every value of Figure 2, eclipse and ordinary days |
 | `obscuration.npz`, `track_150km.csv` | obscuration and shadow axis at 150 km |
 | `vipir_echoes.csv`, `layers.json`, `tid_echoes.pkl` | VIPIR echoes, layers fitted to them, modelled echoes |

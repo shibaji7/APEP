@@ -31,6 +31,15 @@ SHADE = LinearSegmentedColormap.from_list("shade", ["#ffffff", "#c3c3cc"])
 FULL = 0.65  # covered part drawn darkest
 
 
+def backdrop(ax, when: np.ndarray, covered: np.ndarray, limits: tuple[float, float]) -> None:
+    """Obscuration as shading, its first and last contact as dashed lines and its peak as a solid one."""
+    on = when[covered >= 0.01]
+    ax.grid(axis="x", visible=False)
+    ax.imshow(np.interp(np.linspace(on[0], on[-1], 400), when, covered)[None], extent=(on[0], on[-1], *limits), aspect="auto", cmap=SHADE, vmin=0, vmax=FULL, zorder=0, interpolation="bilinear")
+    ax.vlines((on[0], on[-1]), *limits, color=f.SOFT, lw=0.7, ls=(0, (3, 2)), zorder=1)
+    ax.vlines(when[np.nanargmax(covered)], *limits, color=f.SOFT, lw=0.9, zorder=1)
+
+
 def quarters(d: pd.DataFrame, value: str) -> pd.DataFrame:
     """Median of the soundings around every quarter of an hour of each day, half the width of their middle 68 %, and whether to trust it."""
     hour, day = ((d.time - d.time.dt.normalize()) / pd.Timedelta("1h")).to_numpy(), d.time.dt.day.to_numpy()
@@ -50,9 +59,9 @@ def e_layer(name: str) -> pd.DataFrame:
     return d[d.hour.between(FROM, TO)].assign(value=d.foE, sure=d.room < TIGHT)
 
 
-def usual(ax, days: pd.DataFrame) -> None:
-    """Median of the ordinary days and the middle 68 % of them, where at least half of the days have a value."""
-    days = days.where(days.notna().sum(axis=1) >= days.shape[1] / 2)
+def usual(ax, days: pd.DataFrame, least: float | None = None) -> None:
+    """Median of the ordinary days and the middle 68 % of them, where at least half of the days (or `least` of them) have a value."""
+    days = days.where(days.notna().sum(axis=1) >= (least or days.shape[1] / 2))
     ax.fill_between(days.index, days.quantile(0.16, axis=1), days.quantile(0.84, axis=1), color="#8f8f98", alpha=0.35, lw=0, zorder=1.5)
     ax.plot(days.index, days.median(axis=1), color=f.INK, lw=1.1, zorder=3)
 
@@ -74,14 +83,9 @@ def main() -> None:
         for i, name in enumerate(STATIONS):
             d = table[table.station == name]
             when, covered = obscuration.nearest(2023, *obscuration.STATIONS[name])
-            on = when[covered >= 0.01]
-            fine = np.linspace(on[0], on[-1], 400)
             for ax, (label, limits, ticks, values) in zip(axes[i], COLUMNS, strict=True):
                 ax.set(xlim=(FROM - 0.2, TO + 0.2), ylim=limits, yticks=ticks, xticks=range(14, 22))
-                ax.grid(axis="x", visible=False)
-                ax.imshow(np.interp(fine, when, covered)[None], extent=(on[0], on[-1], *limits), aspect="auto", cmap=SHADE, vmin=0, vmax=FULL, zorder=0, interpolation="bilinear")
-                ax.vlines((on[0], on[-1]), *limits, color=f.SOFT, lw=0.7, ls=(0, (3, 2)), zorder=1)
-                ax.vlines(when[np.nanargmax(covered)], *limits, color=f.SOFT, lw=0.9, zorder=1)
+                backdrop(ax, when, covered, limits)
                 for value in values:
                     v = e_layer(name) if value == "foE" else quarters(d, value)
                     drawn.append(v.assign(station=name, parameter=value)[["station", "parameter", "day", "hour", "value", "off", "sure"]])
