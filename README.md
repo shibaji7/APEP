@@ -106,6 +106,8 @@ The phase of the echoes against frequency gives the same delay to within 0.5 km.
 largest obscuration. Local time is that of the Sun, not of the clock. foE is from the raw ionograms, only that of Kirtland 2024 is as scaled by the
 Digisonde. White Sands 2024 is compared with 7 and 9 April only; its loss of foF2 stays flat until 35 minutes after the peak, so its lag is an upper limit.
 
+`f1.py` compares foF1 with foF2 during both eclipses (Table S1 of the supplement; no G-condition).
+
 ## Figures 11 to 13: directions of the VIPIR echoes and the wave
 
 - **Faulty antenna.** On 8 April 2024 the antenna 50 m south of the middle was faulty. pynasonde uses all eight, so every north value (`yl_km`)
