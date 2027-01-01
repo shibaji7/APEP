@@ -107,6 +107,7 @@ largest obscuration. Local time is that of the Sun, not of the clock. foE is fro
 Digisonde. White Sands 2024 is compared with 7 and 9 April only; its loss of foF2 stays flat until 35 minutes after the peak, so its lag is an upper limit.
 
 `f1.py` compares foF1 with foF2 during both eclipses (Table S1 of the supplement; no G-condition).
+`f1_table.py` writes foF1 and hmF1 of every sounding at Austin, Boulder and Alpena to one table for each eclipse, for use in other projects; the tables are not in git.
 
 ## Figures 11 to 13: directions of the VIPIR echoes and the wave
 
