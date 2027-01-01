@@ -1,66 +1,37 @@
-# APEP — JGR manuscript release (`paper-jgr-v1.0`)
+# APEP: code for the JGR manuscript (`paper-jgr-v1.1`)
 
-Code, data products and figures supporting the manuscript on the ionospheric
-response to the 14 October 2023 annular and 8 April 2024 total Great American
-Eclipses (GAEs).
+Code behind the figures and tables of the manuscript on the ionospheric response to the solar eclipses of 14 October 2023
+(annular) and 8 April 2024 (total).
 
-## Summary
+This release replaces `paper-jgr-v1.0`. The summary of results and the figures of that release are out of date.
 
-> We present a multipoint investigation of the ionospheric response to the
-> 14 October 2023 annular and 8 April 2024 total Great American Eclipses (GAEs)
-> using coordinated observations from five Digisondes, the Wallops Island VIPIR,
-> the Millstone Hill incoherent scatter radar, and continental-scale GNSS TEC
-> measurements.
+## What it holds
 
-## Key results
+- `apep/paper/`: the scripts of Figures 1 to 13 and of the supplement. They read the ionosondes, the Wallops Island VIPIR, the
+  skymaps, the drifts, the obscuration and the TEC maps, and trace rays in three dimensions with skymamba.
+- `apep/jgr/`, `apep/scalling/` and the shared modules in `apep/`: earlier scripts that are still used, and the scaling of ionograms.
+- `archive/`: old code, not maintained.
+- `env.yml` and `env_figures.yml`: the two environments.
 
-- **Clear E- and F2-region depletions in both events** across peak obscurations
-  of 0.30–0.82, observed at local times 10:24–15:22 LT.
-- **E region** depletion scales quasi-linearly with obscuration; the **F2 region**
-  lags peak obscuration by 20–30 min, consistent with the longer O⁺
-  recombination timescale.
-- **No G-condition** (NmF1 ≥ NmF2) in either event, even at 0.82 obscuration:
-  high obscuration alone is insufficient without adequate F2-peak height
-  reduction and favourable local-time/seasonal conditions.
-- **White Sands skymaps** show a bifurcated echo population during the 2024
-  recovery phase; **Wallops VIPIR** frequency–time–intensity plots show
-  cusp-like features confined to 3–6 MHz.
-- **Idealized ray tracing** shows both signatures can arise from eclipse-excited
-  wave structures at different horizontal scales, i.e. distinct HF manifestations
-  of a common wave field.
-- **GNSS TEC**: along-track relative change in minima exceeds 40 % (2023 and 2024)
-  relative to the expected baseline.
+## What is new since v1.0
 
-## Figures in this release
+- foE is scaled again from the raw ionograms (`foe.py`, `rsf.py`, `foe_test.py`).
+- Both eclipses are treated alike in the comparison of the losses (`figure10.py`). Local time is solar time.
+- foF1 is compared with foF2 during both eclipses (`f1.py`).
+- The directions of the VIPIR echoes leave out an antenna that was faulty on 8 April 2024 (`directions.py`, `checks.py`).
+- One wave and a steady tilt of the layers are fitted to these directions (`wavefit.py`), and the rays are traced in 3-D
+  (`figure12.py`, `figure13.py`, `returns.py`).
+- The older scripts are sorted into `archive/`.
 
-All manuscript figures are in `manuscript_figures/jgr/` (PNG, plus PDF where
-produced). Generating code is in `apep/jgr/`.
+## Data
 
-- **Figures 2 and 4 (ionosonde time series) were redone** as 5×4 grids: rows are
-  the five stations sorted by peak obscuration; columns are foF2, h′F2/hmF2,
-  foE, h′E/hmE. Each panel shows the eclipse-day series (smoothed, gaps ≤ 90 min
-  interpolated) against the quiet-day median, with the eclipse interval shaded
-  and the peak obscuration 𝒪ᵖ₁₉₃ annotated. Journal-style fonts, thin lines,
-  no heavy markers; AGU double-column width.
-  - Figure 2 (2023, 13–21 UT) is built entirely from `Datasets/Data/*_scaled.csv`
-    and `*_median.csv`; WS833/KR835 use the despiked event files in
-    `Datasets/processing/final/` when present.
-  - Figure 4 (2024, 16–21 UT) is built from SAO data via `jgr_2024_scaled.py`.
-  - Shared code: `apep/jgr/jgr_timeseries_5x4.py`
-    (`jgr_2023_scaled.py` is a thin wrapper).
+This release holds code and setup files only, no data and no figures. `README.md` says which data each step reads and what it writes.
 
-## Known data caveats
-
-- AU930 h′E sits in 100–110 km steps against an ~85 km median (2023); the 2024
-  AU930 hmE median CSV is flat at 110 km.
-- AU930 foF2 saturates near 9.9 MHz after ~18:30 UT (2023).
-- BC840 h′F2 shows a ~340 km excursion near maximum obscuration (2023).
-- KR835/WS833 median CSVs lack true hmF2/hmE; 2024 KR835/WS833 median CSVs do not
-  exist (baseline falls back to the SAO mean); WS833 2024 has no data.
-
-## Reproducing the time-series figures
+## Run
 
 ```bash
-conda run -n apep python -m apep.jgr.jgr_timeseries_5x4 --year 2023   # Figure 2
-conda run -n apep python apep/jgr/jgr_2024_scaled.py                  # Figure 4
+conda env create -f env_figures.yml
+python -m apep.paper.make all
 ```
+
+The folders of the data are set at the top of `apep/paper/make.py`.
